@@ -65,5 +65,3 @@ export const HARMONY_RULES: RuleRecord[] = [
   h('delicate-outline', ['typeface', 'signature'], '“Outlined phrase in the headline” breaks apart in delicate letters with small feet, so the generator uses “Highlighter stroke on a phrase”.'),
   h('dense-motion', ['density', 'motion'], 'A tightly packed layout suits a working tool, which should not animate its entrance, so the generator uses “Small, quick motion”.'),
 ];
-
-export const RULES: RuleRecord[] = [...CONFLICT_RULES, ...HARMONY_RULES];
