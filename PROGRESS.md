@@ -668,7 +668,7 @@ Earlier cost reports, for the record (no decision needed): third review about 59
 - The Studio's label "Sample website" covers a corner of the phone preview until the preview is scrolled.
 
 - No Content Security Policy and no Trusted Types. The private page's own policy is unknown.
-- Prettier is installed and never run.
+- No formatter runs. Prettier was installed and never run, and was removed on 2026-12-07 (D83).
 - Catalog: no "page type" Step, no "icon set" Step, no "light and dark both" Option; Template 1 has no inner page; 13 accent Options are not grouped; many Options have no exemplar, because no record supports one.
 - "Every derived token is hand-adjustable" (D14) is not built: 14 input values are adjustable on 10 Steps.
 - Contrast checks do not measure text over glows, glass, or photographs. The Studio says so on screen.
