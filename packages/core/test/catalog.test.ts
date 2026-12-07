@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CONFLICT_RULES, CONFLICT_TESTS, DEFAULT_PARAMS, DIRECTION_GROUPS, DIRECTIONS, EVIDENCE_GRADES, FONTS, HARMONY_FIXES, HARMONY_RULES, NOT_CHECKED, PAIRS, PARAM_KEYS, RULES, SOURCE_BASES, STEPS,
+  CONFLICT_RULES, CONFLICT_TESTS, DEFAULT_PARAMS, DIRECTION_GROUPS, DIRECTIONS, EVIDENCE_GRADES, FONTS, HARMONY_FIXES, HARMONY_RULES, NOT_CHECKED, PAIRS, PARAM_KEYS, SOURCE_BASES, STEPS,
   MOCKUP_OVERLAYS, OVERLAYS, CRAFT_RULES, RESEARCH_RULES, SKINS, SMALL_BUSINESS_CSS, assertKnownParams, luminanceRgb, skinFits, findOverlay, researchReport, craftReport, craftSheet, renderSmallBusiness, SAMPLE_CONTENT, closerOptions, conflicts, createProject, deriveTokens, findSkin, skinParams, skinsOf, describeDesign, designDistance, findDirection, findStep, generateDirections, harmonize, resolvePatch,
   CITED_NAMES, tradeWordsOutsideBrackets, vaguePhrasesIn,
   type DesignParams, type SourceRef,
 } from '../src/index.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { allStrings, repoFileExists, repoPath } from './helpers.js';
+
+const RULES = [...CONFLICT_RULES, ...HARMONY_RULES];
 
 const isDate = (s: unknown): boolean => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 
