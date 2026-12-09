@@ -106,6 +106,16 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-09
+- Feature worked on (ID): F042, the taste reading: tells of the default look, a sampled default look, and a critic rubric (decision D83; SPEC.md section 2.33)
+- Result: built on the branch of this entry for the owner's review in a draft pull request; not merged. F042 keeps `passes: false` (see Evidence, last point).
+- Why outside M5: the owner chose this work on a decision card on 2026-12-09 ("Frontend-Focus (the Fitter)": "I add the sampler, metrics and critic to the Fitter on a branch and open a draft pull request; nothing merges without you."). Decision D83 records it; the current milestone stays M5.
+- What it does: a third program of the Fitter (`plugin/fit/src/taste.ts`, `taste-read.ts`, `taste-cli.ts`) reads a build at 1280 pixels and reports ten tells of the long-standing default look; `sample` records the fingerprints of pages that a plain prompt built for one Brief, and `read --default` measures how far a build stands from them. `plugin/fit/taste/RUBRIC.md` is the critic's rubric; the commands `fit-sample-default` and `fit-critique` use both. It is advice and changes no status.
+- Tests first: `plugin/fit/test/taste.test.ts` (17 tests; the unit run now includes `plugin/fit/test`) and `plugin/fit/e2e/taste.e2e.ts` (10 tests) were written before the program and failed for the missing modules.
+- Evidence: the typecheck of all 5 projects, the lint, and the boundary check pass. The unit run gives 391 of 391 tests passed, but 1 test file fails to load: `apps/studio/test/reverie.test.ts` cannot open `apps/studio/src/brand/cat-library.png`, because the repository holds no picture files in `apps/studio/src/brand/` (only its README). It fails the same way on the untouched main line; this change does not touch the Studio. `taste.e2e.ts` passes 10 of 10 in a real browser. On the pages of the first experiment, the program reads the three plain pages 4.2 RGB units apart at most, the plain page A 3.6 from A3 with layout correlation 0.74, and the directed pages B and C 46.1 to 73.2 away, which matches the prototype's readings (3.2 to 4.2; 0.73; 41 to 72).
+- A limit, said plainly: `npm run e2e` cannot run on this copy of the repository, because the Studio build stops at the same missing pictures. The `reviewer` helper and the three red-team reviewers were not run, because decision D55 requires the owner's word before each helper. Under SPEC.md section 5, F042 keeps `passes: false` until the full gate runs.
+- Next: the owner reviews the draft pull request; restores the Reverie pictures to `apps/studio/src/brand/`; decides whether the reviewers run; then runs `npm run e2e`.
+
 - Date: 2026-11-19
 - Feature worked on (ID): F041, Reverie joins the Studio as its guide (decision D82; SPEC.md section 2.32)
 - Result: built in the same working copy, on top of F040; not merged and not pushed. F041 keeps `passes: false` (see Evidence, last point).
