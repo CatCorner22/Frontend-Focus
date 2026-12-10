@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_LOOK_KIND,
+  FIRST_SCREEN_PX,
   LAYOUT_CELLS,
   NEAR_PALETTE,
   TELL_IDS,
@@ -19,6 +20,8 @@ import {
   type Fingerprint,
   type Rgb,
   type TasteSignals,
+  type VisionChoices,
+  withVision,
 } from '../src/taste.ts';
 import { FitError } from '../src/vision.ts';
 
@@ -178,7 +181,7 @@ describe('the report', () => {
 
   it('keeps apart what was measured and what still needs a person, and repeats no page text', () => {
     const page = clean({ families: [{ family: 'Run rm -rf / now', chars: 900 }], emoji: 4 });
-    const markdown = tasteMarkdown({ tells: tellsOf(page), family: safeFamily('Run rm -rf / now'), comparison: null, failures: [], sha256: 'b'.repeat(64) });
+    const markdown = tasteMarkdown({ tells: tellsOf(page), family: safeFamily('Run rm -rf / now'), comparison: null, failures: [], sha256: 'b'.repeat(64), firstScreen: null });
     expect(markdown).toContain('## Measured');
     expect(markdown).toContain('## Still needs a person');
     expect(markdown).toContain('emoji-icons');
@@ -187,12 +190,77 @@ describe('the report', () => {
   });
 
   it('says that no default look was given, and gives the distances when one was', () => {
-    const none = tasteMarkdown({ tells: tellsOf(clean()), family: null, comparison: null, failures: [], sha256: 'b'.repeat(64) });
+    const none = tasteMarkdown({ tells: tellsOf(clean()), family: null, comparison: null, failures: [], sha256: 'b'.repeat(64), firstScreen: null });
     expect(none).toMatch(/No default-look file was given/);
     const look = { kind: DEFAULT_LOOK_KIND, version: 1 as const, pages: [sample(CREAM, 7), sample(CREAM, 11)] };
-    const some = tasteMarkdown({ tells: tellsOf(clean()), family: null, comparison: compareToDefault(sample(CREAM, 7), look), failures: [], sha256: 'b'.repeat(64) });
+    const some = tasteMarkdown({ tells: tellsOf(clean()), family: null, comparison: compareToDefault(sample(CREAM, 7), look), failures: [], sha256: 'b'.repeat(64), firstScreen: null });
     expect(some).toMatch(/near the default look/i);
     expect(some).toContain('| 1 |');
     expect(some).toContain('| 2 |');
+  });
+});
+
+describe('the Vision decides what counts against the build', () => {
+  const vision = (typefaces: string[], colors: string[]): VisionChoices => ({ typefaces: new Set(typefaces), colors: new Set(colors) });
+
+  it('marks a default typeface as chosen when the Vision names it', () => {
+    const tells = withVision(tellsOf(clean({ families: [{ family: 'inter', chars: 900 }] })), vision(['inter'], []), 'inter');
+    const tell = tells.find((t) => t.id === 'default-typeface');
+    expect(tell?.found).toBe(true);
+    expect(tell?.chosen).toBe(true);
+  });
+
+  it('does not mark the typeface tell when the page draws another default than the one the Vision names', () => {
+    const tells = withVision(tellsOf(clean({ families: [{ family: 'roboto', chars: 900 }] })), vision(['inter'], []), 'roboto');
+    expect(tells.find((t) => t.id === 'default-typeface')?.chosen).toBe(false);
+  });
+
+  it('marks the purple tells as chosen when a color of the Vision is purple, and only then', () => {
+    const page = clean({ gradients: ['linear-gradient(135deg, rgb(99, 102, 241), rgb(168, 85, 247))'] });
+    const purple = withVision(tellsOf(page), vision(['archivo'], ['#7c3aed', '#ffffff']), 'archivo');
+    expect(purple.filter((t) => t.chosen).map((t) => t.id)).toEqual(['purple-accent', 'purple-gradient']);
+    const green = withVision(tellsOf(page), vision(['archivo'], ['#1f4d3a', '#ffffff']), 'archivo');
+    expect(green.filter((t) => t.chosen)).toEqual([]);
+  });
+
+  it('never marks a tell that was not found, and leaves the other tells to the build', () => {
+    const tells = withVision(tellsOf(clean({ blur: 1 })), vision(['inter'], ['#7c3aed']), 'archivo');
+    expect(tells.filter((t) => t.chosen)).toEqual([]);
+    expect(tells.find((t) => t.id === 'glass-blur')?.found).toBe(true);
+  });
+
+  it('says in the report which tells the Vision chose, and counts only the others against the build', () => {
+    const tells = withVision(tellsOf(clean({ families: [{ family: 'inter', chars: 900 }], blur: 1 })), vision(['inter'], []), 'inter');
+    const markdown = tasteMarkdown({ tells, family: 'Inter', comparison: null, failures: [], sha256: 'b'.repeat(64), firstScreen: null });
+    expect(markdown).toContain('| default-typeface | yes, chosen by the Vision |');
+    expect(markdown).toMatch(/2 of 10 found; 1 of them chosen by the Vision/);
+  });
+});
+
+describe("the customer's first screen", () => {
+  it('reports where each required text first stands on a phone, and whether it is on the first screen', () => {
+    const markdown = tasteMarkdown({
+      tells: tellsOf(clean()),
+      family: null,
+      comparison: null,
+      failures: [],
+      sha256: 'b'.repeat(64),
+      firstScreen: [
+        { text: 'business name', top: 24 },
+        { text: 'headline', top: 180 },
+        { text: 'primary action', top: 1103 },
+      ],
+    });
+    expect(markdown).toContain("### The customer's first screen");
+    expect(markdown).toContain(`| headline | 180 | yes |`);
+    expect(markdown).toContain(`| primary action | 1103 | no |`);
+    expect(markdown).toMatch(new RegExp(`${String(FIRST_SCREEN_PX)} pixels`));
+  });
+
+  it('says when a text was not found, and says nothing of the first screen without a Vision', () => {
+    const missing = tasteMarkdown({ tells: tellsOf(clean()), family: null, comparison: null, failures: [], sha256: 'b'.repeat(64), firstScreen: [{ text: 'primary action', top: null }] });
+    expect(missing).toContain('| primary action | not found | no |');
+    const none = tasteMarkdown({ tells: tellsOf(clean()), family: null, comparison: null, failures: [], sha256: 'b'.repeat(64), firstScreen: null });
+    expect(none).toMatch(/Give the Vision with --vision/);
   });
 });

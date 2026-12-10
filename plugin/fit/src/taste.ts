@@ -52,6 +52,14 @@ export interface Tell {
   sentence: string;
   /** The count behind the answer, in fixed words and numbers only. */
   evidence: string;
+  /** True when the tell was found and the Vision chose it (its typeface, or a purple among its colors): it does not count against the build. */
+  chosen: boolean;
+}
+
+/** What the Vision chose that a tell may name: the first family of each typeface token and the opaque colors, in lower case. */
+export interface VisionChoices {
+  typefaces: ReadonlySet<string>;
+  colors: ReadonlySet<string>;
 }
 
 /**
@@ -141,7 +149,7 @@ export function tellsOf(signals: TasteSignals): Tell[] {
   const purpleGradients = signals.gradients.filter((value) => colorsInGradient(value).some(isPurple)).length;
   const purpleAny = purpleFlat + gradientColors.filter(isPurple).length;
   const shadowShare = signals.panels === 0 ? 0 : signals.shadowed / signals.panels;
-  const tell = (id: TellId, found: boolean, sentence: string, evidence: string): Tell => ({ id, found, sentence, evidence });
+  const tell = (id: TellId, found: boolean, sentence: string, evidence: string): Tell => ({ id, found, sentence, evidence, chosen: false });
   return [
     tell('default-typeface', main !== null && isDefaultTypeface(main), 'The typeface that carries the most letters is one of the long-standing defaults (Inter, Roboto, the system face, and others).', main === null ? 'the page has no text' : isDefaultTypeface(main) ? `it is ${safeFamily(main) ?? 'a listed default'}` : 'it is not on the list'),
     tell('purple-accent', purpleAny > 0, 'A color of the stock purple-to-indigo range of the component kits appears in the page.', `${count(purpleAny, 'purple color')} among the text, background, and gradient colors`),
@@ -154,6 +162,44 @@ export function tellsOf(signals: TasteSignals): Tell[] {
     tell('stock-copy', signals.stockWords >= STOCK_LEAST, `The text uses stock marketing words such as "seamless" or "elevate" (${String(STOCK_LEAST)} or more).`, count(signals.stockWords, 'listed phrase')),
     tell('soft-shadows', signals.shadowed >= SHADOWED_LEAST && shadowShare >= SHADOWED_SHARE, 'Most boxes carry a soft shadow.', `${String(signals.shadowed)} of ${count(signals.panels, 'box', 'boxes')}`),
   ];
+}
+
+const hexRgb = (hex: string): Rgb | null => {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
+  return m ? [Number.parseInt(m[1] as string, 16), Number.parseInt(m[2] as string, 16), Number.parseInt(m[3] as string, 16)] : null;
+};
+
+/**
+ * Marks the found tells that the Vision chose. `main` is the typeface that carries the most letters of the page (`mainFamily`). A Vision that names Inter, or that holds a purple, chose that on purpose: the owner
+ * picked it in the Studio, and the build follows it. Only the typeface tell and the two purple tells can be chosen; a glass blur or a
+ * row of three equal cards is never written in a Vision's values.
+ */
+export function withVision(tells: readonly Tell[], vision: VisionChoices, main: string | null): Tell[] {
+  const purple = [...vision.colors].some((hex) => {
+    const rgb = hexRgb(hex);
+    return rgb !== null && isPurple(rgb);
+  });
+  const typefaceChosen = main !== null && vision.typefaces.has(main.trim().toLowerCase());
+  return tells.map((tell) => {
+    if (!tell.found) return { ...tell, chosen: false };
+    if (tell.id === 'default-typeface') return { ...tell, chosen: typefaceChosen };
+    if (tell.id === 'purple-accent' || tell.id === 'purple-gradient') return { ...tell, chosen: purple };
+    return { ...tell, chosen: false };
+  });
+}
+
+/**
+ * A phone shows roughly 550 to 750 pixels of a page before the visitor scrolls, depending on the phone and the browser's own bars.
+ * A required text whose top stands within this many pixels counts as on the first screen. Information only.
+ */
+export const FIRST_SCREEN_PX = 600;
+/** The width of the phone reading, in pixels. */
+export const PHONE_WIDTH = 375;
+
+/** Where one required text of the Brief first stands on a phone: the top of its first place, in pixels, or null when the page does not hold it. */
+export interface FirstScreenText {
+  text: 'business name' | 'headline' | 'primary action';
+  top: number | null;
 }
 
 /** The layout vector: the first 3,000 pixels of the page at 1280 pixels, shrunk to 48 by 112 gray cells. */
@@ -290,6 +336,8 @@ export interface TasteReport {
   /** Fixed sentences on what could not be read. */
   failures: string[];
   sha256: string;
+  /** Where the three required texts first stand at 375 pixels; null when no Vision was given. */
+  firstScreen: FirstScreenText[] | null;
 }
 
 
@@ -301,9 +349,11 @@ export function tasteMarkdown(report: TasteReport): string {
   lines.push(`Build: SHA-256 \`${report.sha256}\`, read at 1280 pixels.`, '');
   lines.push('This reading is advice. It is not a judgment of quality: a page with no tell can still be dull, and a Vision may choose a tell on purpose. It changes no status of the Fit check.', '');
   lines.push('## Measured', '');
-  lines.push(`### Tells of the long-standing default look: ${String(found.length)} of ${String(report.tells.length)} found`, '');
+  const chosen = found.filter((t) => t.chosen).length;
+  lines.push(`### Tells of the long-standing default look: ${String(found.length)} of ${String(report.tells.length)} found${chosen > 0 ? `; ${String(chosen)} of them chosen by the Vision` : ''}`, '');
   lines.push('| Tell | Found | What it is | Count |', '|---|---|---|---|');
-  for (const t of report.tells) lines.push(`| ${t.id} | ${t.found ? 'yes' : 'no'} | ${t.sentence} | ${t.evidence} |`);
+  for (const t of report.tells) lines.push(`| ${t.id} | ${t.found ? (t.chosen ? 'yes, chosen by the Vision' : 'yes') : 'no'} | ${t.sentence} | ${t.evidence} |`);
+  if (chosen > 0) lines.push('', 'A tell chosen by the Vision follows the owner\'s own Decision in the Studio. It does not count against the build.');
   lines.push('');
   lines.push(report.family !== null ? `The typeface that carries the most letters is ${report.family}.` : 'The typeface that carries the most letters is not on the list of defaults, or the page has no text. The report does not repeat a name that the page chose.', '');
   lines.push('### Distance from the default look', '');
@@ -319,6 +369,15 @@ export function tasteMarkdown(report: TasteReport): string {
     else if (c.spread === null) lines.push('The file holds one sample only, so nobody can tell whether the model keeps to one look. Sample at least three pages.');
     lines.push('Layout correlation is information only: in the first experiment it caught the shared structure only partly, because sections stood in other orders.', '');
   }
+  lines.push("### The customer's first screen (375 pixels)", '');
+  if (report.firstScreen === null) {
+    lines.push('Give the Vision with --vision to read where the business name, the headline, and the primary action first stand on a phone.', '');
+  } else {
+    lines.push(`A phone shows roughly 550 to 750 pixels before the visitor scrolls; this reading counts the first ${String(FIRST_SCREEN_PX)} pixels. In the first experiment a blind judge preferred the plain page for the customer in 6 of 6 pairs, so a directed page must still put its action where a hurried customer sees it. Information only.`, '');
+    lines.push('| Required text | Top (pixels) | On the first screen |', '|---|---|---|');
+    for (const f of report.firstScreen) lines.push(`| ${f.text} | ${f.top === null ? 'not found' : String(f.top)} | ${f.top !== null && f.top < FIRST_SCREEN_PX ? 'yes' : 'no'} |`);
+    lines.push('');
+  }
   if (report.failures.length > 0) {
     lines.push('## Not measured', '');
     for (const f of report.failures) lines.push(`- ${f}`);
@@ -327,7 +386,7 @@ export function tasteMarkdown(report: TasteReport): string {
   lines.push('## Still needs a person', '');
   lines.push('- Whether the page is good: concept, hierarchy, composition, color, imagery, craft, and whether a customer finds the promise, the price, and the action at once. The critic rubric (`plugin/fit/taste/RUBRIC.md`) structures a model\'s review; a model\'s taste agrees with designers little better than chance in published studies, so a person decides.');
   lines.push('- Whether a found tell was chosen on purpose by the Vision.');
-  lines.push('- The phone width: the taste reading reads 1280 pixels only; the Fit check and the look read 375 and 768.');
+  lines.push('- The tells at the phone width: the taste reading counts the tells at 1280 pixels only; the Fit check and the look read 375 and 768.');
   lines.push('');
   return lines.join('\n');
 }

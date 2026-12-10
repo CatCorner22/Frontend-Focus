@@ -8,7 +8,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { writeVision } from '@refraction/core';
 import { LOOK_LAUNCH_ARGS } from '../src/look.ts';
+import { built } from './built.ts';
+import { trialProject } from './trial-project.ts';
 import { DEFAULT_LOOK_KIND, LAYOUT_CELLS, TELL_IDS, readDefaultLook } from '../src/taste.ts';
 import { readTaste } from '../src/taste-read.ts';
 
@@ -157,5 +160,61 @@ describe('the command line', () => {
     expect(existsSync(join(real, 'taste'))).toBe(false);
     expect(run(['sample', lookFile, samples[0] as string]).status).toBe(2);
     expect(run(['read', '--default', write('bad.json', '{"kind":"x"}'), samples[0] as string, join(folder, 'r2')]).status).toBe(2);
+  });
+
+  describe('with the Vision', () => {
+    const vision = join(folder, 'vision');
+    mkdirSync(vision);
+    const files = writeVision(trialProject());
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(vision, name), text);
+    const reference = built(files['mockup.html'] ?? '');
+    type Report = { firstScreen: { text: string; top: number | null }[] | null; tells: { id: string; found: boolean; chosen: boolean }[] };
+    const readWith = (html: string, name: string): Report => {
+      const out = join(folder, name);
+      const done = run(['read', '--vision', vision, write(`${name}.html`, html), out]);
+      expect(done.stderr).toBe('');
+      expect(done.status).toBe(0);
+      return JSON.parse(readFileSync(join(out, 'taste', 'taste.json'), 'utf8')) as Report;
+    };
+
+    it("reads where the three required texts first stand on a phone, from the reference build", () => {
+      const report = readWith(reference, 'with-vision');
+      expect(report.firstScreen?.map((f) => f.text)).toEqual(['business name', 'headline', 'primary action']);
+      for (const f of report.firstScreen ?? []) expect(f.top, f.text).not.toBeNull();
+      // The business name and the headline open the page. (The Mockup of this trial project puts its primary action near 700
+      // pixels on a phone, below the first screen that the reading counts: a finding for the owner, not a fault of the test.)
+      const top = (text: string): number => report.firstScreen?.find((f) => f.text === text)?.top as number;
+      expect(top('business name')).toBeLessThan(600);
+      expect(top('headline')).toBeLessThan(600);
+      expect(top('primary action')).toBeGreaterThan(top('headline'));
+    });
+
+    it('reports a primary action that a tall block pushes below the first screen', () => {
+      const pushed = reference.replace(/<body[^>]*>/, (tag) => `${tag}<div style="height:1500px"></div>`);
+      expect(pushed).not.toBe(reference);
+      const report = readWith(pushed, 'pushed');
+      const action = report.firstScreen?.find((f) => f.text === 'primary action');
+      expect(action?.top as number).toBeGreaterThanOrEqual(1500);
+    });
+
+    it('does not mark a default typeface as chosen when the page forces it and the Vision does not name it', () => {
+      const inter = files['tokens.json'] ?? '';
+      const typeface = JSON.parse(inter) as { typeface?: Record<string, { $value?: unknown }> };
+      const names = Object.values(typeface.typeface ?? {}).map((t) => (Array.isArray(t.$value) ? String(t.$value[0]) : ''));
+      // The page draws its text in the Vision's own first typeface, renamed in the page only to a default: not chosen.
+      const renamed = reference.replace('</head>', '<style>body, body * { font-family: Inter, sans-serif !important; }</style></head>');
+      const report = readWith(renamed, 'renamed');
+      const tell = report.tells.find((t) => t.id === 'default-typeface');
+      expect(tell?.found).toBe(true);
+      expect(tell?.chosen).toBe(names.map((n) => n.toLowerCase()).includes('inter'));
+    });
+
+    it('refuses with status 2 a folder that holds no Vision, and writes nothing', () => {
+      const empty = join(folder, 'no-vision');
+      mkdirSync(empty);
+      const done = run(['read', '--vision', empty, samples[0] as string, join(folder, 'r3')]);
+      expect(done.status).toBe(2);
+      expect(existsSync(join(folder, 'r3', 'taste'))).toBe(false);
+    });
   });
 });

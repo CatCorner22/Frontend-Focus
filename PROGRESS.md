@@ -106,6 +106,14 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-10
+- Feature worked on (ID): F043, the taste reading follows the Vision and reads the customer's first screen (decision D83, extended; SPEC.md section 2.34)
+- Result: built on the same branch as F042 (draft pull request 12); not merged. F043 keeps `passes: false`, for the same reasons as F042.
+- What it does: `taste-cli.ts read --vision <folder>` marks a found tell that the Vision chose as "chosen by the Vision" and counts it apart, and reports where the business name, the headline, and the primary action first stand at 375 pixels, against a first screen of 600 pixels. `fit-critique` passes the Vision; `fit-build` now offers one critique round after the Fit check.
+- Tests first: 7 unit tests and 4 browser tests were added and failed for the missing parts. One browser test was wrong, not the program: it assumed that the trial build's primary action stands on the first screen; a screenshot at 375 by 667 pixels confirmed that it stands at 697 pixels, below the first screen, and the test now asserts only what holds.
+- Evidence: the typecheck, the lint, and the boundary check pass; `taste.test.ts` passes 24 of 24 and `taste.e2e.ts` 14 of 14. The first reading of the Studio's own trial build: business name 23 pixels, headline 354, primary action 697 (not on the first screen), and one tell (a row of three equal boxes).
+- Next: the owner decides whether the Mockup's hero should bring the primary action onto a phone's first screen, and whether its three equal boxes stay.
+
 - Date: 2026-12-09
 - Feature worked on (ID): F042, the taste reading: tells of the default look, a sampled default look, and a critic rubric (decision D83; SPEC.md section 2.33)
 - Result: built on the branch of this entry for the owner's review in a draft pull request; not merged. F042 keeps `passes: false` (see Evidence, last point).

@@ -7,10 +7,11 @@
 // script of the page can reach (a page that replaces `getComputedStyle` changes nothing that the program reads). The pixels are read
 // in a blank page of the program's own, which the build never enters.
 import { createHash } from 'node:crypto';
-import { chromium, type Browser, type LaunchOptions, type Page } from 'playwright';
+import { chromium, type Browser, type BrowserContext, type LaunchOptions, type Page } from 'playwright';
+import { readBrief } from './collect.ts';
 import { LOOK_LAUNCH_ARGS } from './look.ts';
 import { FitError } from './vision.ts';
-import { LAYOUT_COLUMNS, LAYOUT_HEIGHT, LAYOUT_ROWS, PALETTE_SIZE, STOCK_PHRASES, mainFamily, tellsOf, type Fingerprint, type Rgb, type TasteSignals, type Tell } from './taste.ts';
+import { LAYOUT_COLUMNS, LAYOUT_HEIGHT, LAYOUT_ROWS, PALETTE_SIZE, PHONE_WIDTH, STOCK_PHRASES, mainFamily, tellsOf, withVision, type Fingerprint, type FirstScreenText, type Rgb, type TasteSignals, type Tell, type VisionChoices } from './taste.ts';
 
 export interface TasteInput {
   html: string;
@@ -20,6 +21,11 @@ export interface TasteInput {
   /** Run the page's own scripts, as a visitor's browser does. The default is false, as for the look's command line. */
   runScripts?: boolean;
   loadTimeoutMs?: number;
+  /**
+   * The Vision, when the caller gives it: its choices mark the tells it chose, and its Mockup names the three required texts whose
+   * place on a phone the program reads.
+   */
+  vision?: { choices: VisionChoices; mockup: string };
 }
 
 export interface TasteRead {
@@ -32,6 +38,8 @@ export interface TasteRead {
   failures: string[];
   /** How many requests of the page the program stopped. */
   stopped: number;
+  /** Where the three required texts first stand at 375 pixels; null without a Vision or when the phone reading failed. */
+  firstScreen: FirstScreenText[] | null;
 }
 
 export const TASTE_WIDTH = 1280;
@@ -205,6 +213,82 @@ async function readPixels(input: { png: string; columns: number; rows: number; p
   return { layout, palette };
 }
 
+/** Runs inside the page, in the program's own world. It stands alone. The top of the first visible place of each wanted text, in pixels of the page. */
+function locateTops(wanted: string[]): (number | null)[] {
+  const norm = (t: string): string => t.replace(/\s+/g, ' ').trim().toLowerCase();
+  const targets = wanted.map(norm);
+  const tops: (number | null)[] = targets.map(() => null);
+  const all = document.querySelectorAll('body *');
+  for (let at = 0; at < all.length && at < 20000; at++) {
+    const el = all[at] as Element;
+    if (/^(script|style|noscript|template)$/i.test(el.localName)) continue;
+    const raw = el.textContent ?? '';
+    if (raw.length > 600) continue;
+    const k = targets.indexOf(norm(raw));
+    if (k < 0 || targets[k] === '') continue;
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (s.display === 'none' || s.visibility === 'hidden' || r.width === 0 || r.height === 0) continue;
+    const top = Math.round(r.top + scrollY);
+    const now = tops[k];
+    if (now === null || now === undefined || top < now) tops[k] = top;
+  }
+  return tops;
+}
+
+/** Opens one page in a closed context: served at the stand-in site address, every other request stopped and counted. */
+async function openAt(browser: Browser, html: string, width: number, runScripts: boolean, ms: number, onStop: () => void): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 1, reducedMotion: 'reduce', javaScriptEnabled: runScripts, serviceWorkers: 'block', proxy: DEAD_PROXY });
+  try {
+    await context.addInitScript(NO_WEBRTC);
+    let served = false;
+    await context.route('**/*', async (route) => {
+      if (route.request().url() === OWN_SITE && !served) {
+        served = true;
+        await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+        return;
+      }
+      onStop();
+      await route.abort();
+    });
+    await context.routeWebSocket(() => true, (socket) => {
+      onStop();
+      return socket.close();
+    });
+    const page = await context.newPage();
+    await within(page.goto(OWN_SITE, { waitUntil: 'load', timeout: ms }), ms + 1000, 'the page did not finish loading');
+    await inOwnWorld<boolean>(page, 'Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 3000))]).then(() => true)', ms).catch(() => false);
+    return { context, page };
+  } catch (error) {
+    await within(context.close(), 5000, 'close').catch(() => undefined);
+    throw error;
+  }
+}
+
+const FIRST_SCREEN_TEXTS = ['business name', 'headline', 'primary action'] as const;
+
+/** Reads the three required texts from the Mockup (scripts off; the Mockup has none), then where each first stands in the build at 375 pixels. */
+async function readFirstScreen(browser: Browser, html: string, mockup: string, runScripts: boolean, ms: number, onStop: () => void): Promise<FirstScreenText[]> {
+  const shown = await openAt(browser, mockup, 1280, false, ms, () => undefined);
+  let wanted: string[];
+  try {
+    const brief = await inOwnWorld<Record<string, unknown>>(shown.page, `(${readBrief.toString()})()`, ms);
+    wanted = [brief['business'], brief['headline'], brief['primaryAction']].map((t) => (typeof t === 'string' ? t.slice(0, 500) : ''));
+  } finally {
+    await within(shown.context.close(), 5000, 'close').catch(() => undefined);
+  }
+  const phone = await openAt(browser, html, PHONE_WIDTH, runScripts, ms, onStop);
+  try {
+    const tops = await inOwnWorld<unknown[]>(phone.page, `(${locateTops.toString()})(${JSON.stringify(wanted)})`, ms);
+    return FIRST_SCREEN_TEXTS.map((text, at) => {
+      const top = Array.isArray(tops) ? tops[at] : null;
+      return { text, top: typeof top === 'number' && Number.isFinite(top) && top >= 0 ? Math.round(top) : null };
+    });
+  } finally {
+    await within(phone.context.close(), 5000, 'close').catch(() => undefined);
+  }
+}
+
 function failureSentence(error: unknown, ms: number): string {
   const message = error instanceof Error ? `${error.name} ${error.message}` : '';
   const late = /Timeout|did not finish loading|did not answer/.test(message);
@@ -221,28 +305,14 @@ export async function readTaste(input: TasteInput): Promise<TasteRead> {
   const browser = input.browser ?? (await chromium.launch({ ...input.launch, args: [...LOOK_LAUNCH_ARGS] }));
   let stopped = 0;
   try {
-    const context = await browser.newContext({ viewport: { width: TASTE_WIDTH, height: 800 }, deviceScaleFactor: 1, reducedMotion: 'reduce', javaScriptEnabled: input.runScripts ?? false, serviceWorkers: 'block', proxy: DEAD_PROXY });
     let signals: TasteSignals;
     let png: Buffer;
+    let opened: { context: BrowserContext; page: Page } | undefined;
     try {
-      await context.addInitScript(NO_WEBRTC);
-      let served = false;
-      await context.route('**/*', async (route) => {
-        if (route.request().url() === OWN_SITE && !served) {
-          served = true;
-          await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: input.html });
-          return;
-        }
+      opened = await openAt(browser, input.html, TASTE_WIDTH, input.runScripts ?? false, ms, () => {
         stopped++;
-        await route.abort();
       });
-      await context.routeWebSocket(() => true, (socket) => {
-        stopped++;
-        return socket.close();
-      });
-      const page = await context.newPage();
-      await within(page.goto(OWN_SITE, { waitUntil: 'load', timeout: ms }), ms + 1000, 'the page did not finish loading');
-      await inOwnWorld<boolean>(page, 'Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 3000))]).then(() => true)', ms).catch(() => false);
+      const page = opened.page;
       const read = await inOwnWorld<Record<string, unknown>>(page, `(${readSignals.toString()})(${JSON.stringify(STOCK_PHRASES)})`, ms);
       const strings = (v: unknown, max: number): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, max).map((x) => x.slice(0, 2000)) : []);
       const families = Array.isArray(read['families']) ? (read['families'] as unknown[]).slice(0, 200).flatMap((f) => (typeof f === 'object' && f !== null && typeof (f as { family?: unknown }).family === 'string' ? [{ family: ((f as { family: string }).family).slice(0, 200), chars: asCount((f as { chars?: unknown }).chars) }] : [])) : [];
@@ -263,9 +333,22 @@ export async function readTaste(input: TasteInput): Promise<TasteRead> {
       const height = Math.max(1, Math.min(LAYOUT_HEIGHT, asCount(read['height'])));
       png = await within(page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide', clip: { x: 0, y: 0, width: TASTE_WIDTH, height }, timeout: ms }), ms + 1000, 'the page did not answer');
     } catch (error) {
-      return { sha256, signals: null, tells: [], fingerprint: null, failures: [failureSentence(error, ms)], stopped };
+      return { sha256, signals: null, tells: [], fingerprint: null, failures: [failureSentence(error, ms)], stopped, firstScreen: null };
     } finally {
-      await within(context.close(), 5000, 'close').catch(() => undefined);
+      if (opened) await within(opened.context.close(), 5000, 'close').catch(() => undefined);
+    }
+    const failures: string[] = [];
+    const main = mainFamily(signals);
+    const tells = input.vision ? withVision(tellsOf(signals), input.vision.choices, main) : tellsOf(signals);
+    let firstScreen: FirstScreenText[] | null = null;
+    if (input.vision) {
+      try {
+        firstScreen = await readFirstScreen(browser, input.html, input.vision.mockup, input.runScripts ?? false, ms, () => {
+          stopped++;
+        });
+      } catch {
+        failures.push('The phone reading (375 pixels) failed, so the first screen was not read.');
+      }
     }
     const own = await browser.newContext({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1, serviceWorkers: 'block', proxy: DEAD_PROXY });
     try {
@@ -273,10 +356,10 @@ export async function readTaste(input: TasteInput): Promise<TasteRead> {
       const page = await own.newPage();
       await page.setContent(BLANK);
       const pixels = await within(page.evaluate(readPixels, { png: png.toString('base64'), columns: LAYOUT_COLUMNS, rows: LAYOUT_ROWS, paletteSize: PALETTE_SIZE }), ms, 'the pixels could not be read');
-      const fingerprint: Fingerprint = { sha256, family: mainFamily(signals), palette: pixels.palette as Rgb[], layout: pixels.layout };
-      return { sha256, signals, tells: tellsOf(signals), fingerprint, failures: [], stopped };
+      const fingerprint: Fingerprint = { sha256, family: main, palette: pixels.palette as Rgb[], layout: pixels.layout };
+      return { sha256, signals, tells, fingerprint, failures, stopped, firstScreen };
     } catch {
-      return { sha256, signals, tells: tellsOf(signals), fingerprint: null, failures: ['The picture could not be read, so the palette and the layout were not measured.'], stopped };
+      return { sha256, signals, tells, fingerprint: null, failures: [...failures, 'The picture could not be read, so the palette and the layout were not measured.'], stopped, firstScreen };
     } finally {
       await within(own.close(), 5000, 'close').catch(() => undefined);
     }

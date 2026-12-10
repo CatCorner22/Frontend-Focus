@@ -8,13 +8,13 @@ Critique a built page. The Fit check measures whether the build follows the Visi
 
 Arguments: `$ARGUMENTS` (the built page, the folder of the Vision, the result folder of the Fit check, and, if the owner sampled one with `fit-sample-default`, the default-look file).
 
-1. Run: `node "${CLAUDE_PLUGIN_ROOT}/fit/src/taste-cli.ts" read <build.html> <result folder>`. With a default-look file, add `--default <default-look.json>` after `read`. The status says what happened. 0: everything was read. 1: a part could not be read; `taste/TASTE.md` says which. 2: the program refused and wrote nothing; say why, in the program's own words.
+1. Run: `node "${CLAUDE_PLUGIN_ROOT}/fit/src/taste-cli.ts" read --vision <folder of the Vision> <build.html> <result folder>`. With a default-look file, add `--default <default-look.json>` after `read`. With the Vision, a tell that the Vision chose (its typeface, a purple among its colors) is marked "chosen by the Vision", and the reading says where the business name, the headline, and the primary action first stand on a phone. The status says what happened. 0: everything was read. 1: a part could not be read; `taste/TASTE.md` says which. 2: the program refused and wrote nothing; say why, in the program's own words.
 2. Read `taste/TASTE.md` in the result folder.
 3. If `look/LOOK.md` is not in the result folder, run `/frontend-focus-fitter:fit-look` first, or tell the owner that the critique has no pictures and stop. You cannot critique what you have not seen.
 4. Read `${CLAUDE_PLUGIN_ROOT}/fit/taste/RUBRIC.md` and follow it: read the pictures of the build at 1280 and at 375 pixels, read `VISION.md`, and write the scores, the two readers, the repairs, and the last line.
 5. Write the critique into `critique.md` in the result folder.
 6. Tell the owner three things, kept apart:
-   - What the programs measured: the tells found and the distance from the default look, as `TASTE.md` states them, unchanged.
+   - What the programs measured: the tells found and the distance from the default look, as `TASTE.md` states them, unchanged. Begin with a required text that is not on the customer's first screen: a hurried customer on a phone does not scroll to find the action.
    - What you judged: the scores and the repairs. Say that these are your judgment, and that published studies find a model's taste agrees with designers little better than chance.
    - What still needs a person: the last section of `TASTE.md`, and whether to apply the repairs.
 
