@@ -13,6 +13,7 @@ Arguments: `$ARGUMENTS` (the folder that holds the Vision's seven files, and the
 3. Write a file `judged.txt` beside the page: one line for each thing that you judged by eye or chose yourself and that no program can check (for example "The photograph is a placeholder"). Write nothing there that a program measured.
 4. Run the check: `node "${CLAUDE_PLUGIN_ROOT}/fit/src/cli.ts" --round 0 --judged <judged.txt> <output file> <folder of the Vision> <a result folder beside the page>`
 5. Show the owner the receipt's three parts, kept apart. If the status is 1, say so and offer `/frontend-focus-fitter:fit-repair`. Do not repair in this command.
+6. Then offer the owner one round of critique: `/frontend-focus-fitter:fit-look` draws the page, and `/frontend-focus-fitter:fit-critique` reads its taste and critiques it against the rubric. A page that passes the Fit check can still look like every generated page, and in the first experiment (2026-12-09) one round of critique and repair moved the pages away from the default look and removed visible defects. Say that the critique is the model's judgment.
 
 Rules:
 
