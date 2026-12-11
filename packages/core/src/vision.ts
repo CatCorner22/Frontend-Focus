@@ -22,6 +22,7 @@
 
 import { BRIEF_KEYS, sampleTextsLeft, type BriefKey } from './brief.js';
 import { FLOORS, FLOORS_EDITION, floorRules, type FloorRule } from './catalog/floors.js';
+import { componentLines } from './catalog/components.js';
 import { craftReport, craftSheet } from './catalog/craftRules.js';
 import { findDirection, isOwnDirectionId } from './catalog/directions.js';
 import { findOverlay } from './catalog/overlays.js';
@@ -347,7 +348,7 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   if (overlays.length === 0) out.push('None is switched on. Add none.', '');
   else {
     for (const overlay of overlays) out.push(`- **${overlay.name}.** ${overlay.what}`);
-    out.push('', '`mockup.html` shows each one open, as a still picture, in a last part of the page under the contact form. That part is a picture for you; it is no section of the site, so do not build it as one. How each Overlay opens, closes, and behaves with a keyboard is not specified in this first part (section 8): follow the established pattern for each and say which you used.', '');
+    out.push('', '`mockup.html` shows each one open, as a still picture, in a last part of the page under the contact form. That part is a picture for you; it is no section of the site, so do not build it as one. How each Overlay opens, closes, and behaves with a keyboard follows the matching part of the component sheet (section 9).', '');
   }
 
   out.push('## 4. Fine details (craft rules)', '');
@@ -392,10 +393,17 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   out.push('## 8. What this file leaves out', '');
   out.push('- Structured data for the business (JSON-LD), because it needs a data script element that the rule “a page without script” and the strict content security policy of section 7 exclude. It stays out until a later version (decision D70); do not add it.');
   out.push('- A program that checks a whole Floor requirement. The Fit check measures requests to other sites, colors, typefaces, corner radii, contrast, the three required texts, and width, and it checks a part of some requirements of section 7; its receipt says which part, and what stays with a person.');
-  out.push('- How an Overlay opens, closes, and behaves with a keyboard or a screen reader.');
+  out.push('- A program that checks a built page against the component sheet of section 9. The sheet is an instruction; the Fit check reads none of it.');
   if (sample) out.push('- The owner’s real content: `mockup.html` shows a sample dental practice.');
   else if (mixed) out.push(`- The owner’s real content, in full: ${String(sampleLeft.length)} of ${String(textTotal)} texts in \`mockup.html\` are still the sample dental practice’s words (see section 1).`);
   out.push('- Every page but the home page.', '');
+
+  // Section 9 stands after section 8 so that no earlier section changes its number (decision D84).
+  const written = new Set(FLOORS.flatMap((floor) => (floor.id === 'people' && project.a11y !== 'enforce' ? [] : floorRules(floor.id).map((rule) => rule.id))));
+  out.push('## 9. Components and their states', '');
+  out.push('`mockup.html` draws one home page. A built site also needs parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build every such part from this sheet, in every state that it lists, with the design values of `tokens.css`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).', '');
+  out.push('Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; no outside source was read again, and no person has reviewed this sheet.', '');
+  out.push(...componentLines(project.params, derived.css, written));
   return out.join('\n');
 }
 

@@ -87,7 +87,7 @@ function hoverOnlyWhereItExists(sheet: string): boolean {
   return sheet.includes(HOVER_GATE) && sheet.includes(':hover') && !outside.includes(':hover');
 }
 
-export const CRAFT_RULES: readonly CraftRule[] = [
+const FIRST_RULES: readonly CraftRule[] = [
   {
     id: 'steady-numerals',
     name: 'Numbers that people compare keep one width.',
@@ -289,6 +289,62 @@ export const CRAFT_RULES: readonly CraftRule[] = [
     reviewed: WRITTEN,
   },
 ];
+
+/** The date on which the three rules for the computer's own settings were written. */
+const WRITTEN_MODES = '2026-12-11';
+const MODES = builder('The assistant that wrote this Studio added this detail on 2026-12-11, after a map of every setting of a page (the owner\u2019s book “Frontend Everything”, Exhibit 1) found it missing. The rule follows the published CSS media features of the same name; no source was read again for it.');
+
+/** The three craft rules for settings that a visitor makes on the computer: a contrast theme, more contrast, and print. */
+export const MODE_RULES: readonly CraftRule[] = [
+  {
+    id: 'forced-colors',
+    name: 'Boxes and buttons keep their edges when the computer replaces every color.',
+    what: 'Some people set the computer to show every page in a few strong colors of their own choice, for example white letters on black. The computer then removes every shadow and every shade. A box that only a shadow set apart, or a button that only its fill marked, melts into the page. The page gives each box, button, and field a real edge for that setting, and the ring around the control in use takes the computer’s own mark color.',
+    instruction: () => 'Inside `@media (forced-colors: active)`, give every card, button, and form field a `1px solid CanvasText` border (shadows and background colors disappear in this mode), and draw `:focus-visible` with `outline-color: Highlight`. Never set `forced-color-adjust: none` on text or controls. Test once in a contrast theme of Windows, or with forced colors emulated in the browser’s developer tools.',
+    detail: '@media (forced-colors: active) {',
+    holds(sheet) {
+      return sheet.includes(this.detail) && /forced-colors: active\) \{[^@]*CanvasText[^@]*Highlight/.test(sheet);
+    },
+    now: () => null,
+    aside: never,
+    evidence: 'expert-opinion',
+    sources: [MODES],
+    reviewed: WRITTEN_MODES,
+  },
+  {
+    id: 'more-contrast',
+    name: 'Text and lines grow stronger for a person who asked the computer for more contrast.',
+    what: 'Phones and computers have a setting for people who see faint text and faint lines poorly. The page reads that setting and then draws quiet text in the full reading color and faint lines as solid lines.',
+    instruction: () => 'Inside `@media (prefers-contrast: more)`, set the muted text color to the reading text color, and every faint border (hairlines, card edges, field edges) to the reading text color at full strength. Keep the layout the same.',
+    detail: '@media (prefers-contrast: more) {',
+    holds(sheet) {
+      return sheet.includes(this.detail) && /prefers-contrast: more\) \{[^@]*--text-muted: var\(--text\)/.test(sheet);
+    },
+    now: () => null,
+    aside: never,
+    evidence: 'expert-opinion',
+    sources: [MODES],
+    reviewed: WRITTEN_MODES,
+  },
+  {
+    id: 'print-ready',
+    name: 'A printed page shows black text on white paper and no menu.',
+    what: 'People print a page or save it as a PDF: a price list, directions, opening hours. Without rules for paper, the printer wastes ink on colored backgrounds, prints the menu and floating buttons, and cuts a box in half across two sheets. The page gives paper its own rules.',
+    instruction: () => 'Add `@media print`: black text on a white background; hide the menu, the floating buttons, and decorative backgrounds; remove shadows; set `break-inside: avoid` on cards and `break-after: avoid` on headings; write the address of each outside link after it with `a[href^="http"]::after { content: " (" attr(href) ")" }`. Check the result in the browser’s print preview.',
+    detail: '@media print {',
+    holds(sheet) {
+      return sheet.includes(this.detail) && sheet.includes('break-inside: avoid') && sheet.includes('attr(href)');
+    },
+    now: () => null,
+    aside: never,
+    evidence: 'expert-opinion',
+    sources: [MODES],
+    reviewed: WRITTEN_MODES,
+  },
+];
+
+/** Every craft rule, in order: the first twelve, then the three for the computer's own settings. */
+export const CRAFT_RULES: readonly CraftRule[] = [...FIRST_RULES, ...MODE_RULES];
 
 export interface CraftLine {
   rule: CraftRule;

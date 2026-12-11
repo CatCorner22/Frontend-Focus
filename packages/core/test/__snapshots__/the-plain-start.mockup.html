@@ -473,6 +473,32 @@ body[data-focus="fees"] .fees { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
+/* A contrast theme of the computer (Windows calls them contrast themes; CSS calls the state "forced colors") replaces every
+   color with a few system colors and drops every shadow. Edges that a shadow or a tint drew would vanish, so boxes, buttons,
+   and fields keep a real edge in the system's text color, and the ring around the control in use takes the system's mark color. */
+@media (forced-colors: active) {
+  .card, .btn, .service, .field input, .field textarea { border: 1px solid CanvasText; }
+  :focus-visible, .hero :focus-visible { outline: var(--focus-w) solid Highlight; }
+  mark, .marker { forced-color-adjust: auto; }
+}
+
+/* A person who asked the computer for more contrast gets text and edges at full strength: quiet text takes the reading
+   color, and faint lines become solid lines in that color. */
+@media (prefers-contrast: more) {
+  :root { --text-muted: var(--text); --border: var(--text); --card-border: var(--text); --border-strong: var(--text); }
+  .card { border-width: max(var(--card-border-w), 1px); border-style: solid; }
+}
+
+/* On paper or in a saved PDF: black text on white, no backgrounds, glows, or grain, no menu or floating buttons, the address
+   of each outside link written after it, and no box split across two sheets. */
+@media print {
+  body::before, body::after, .skip, .site-header nav, .nav-actions, .sticky-call, .ov-bar { display: none !important; }
+  body { background: #fff; color: #000; }
+  .card { box-shadow: none; border: 1px solid #000; backdrop-filter: none; -webkit-backdrop-filter: none; break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; color: #000; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; }
+}
+
 </style>
 </head>
 <body data-nav="top-inline" data-hero="text-left" data-sections="stacked" data-emphasis="headline" data-elevation="borders" data-signature="none" data-strategy="single-accent" data-numerals="tabular" data-theme="light" data-atmosphere="plain" data-button="flat" data-display="solid" data-motion="subtle" data-focus="top" data-still>

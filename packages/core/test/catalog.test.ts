@@ -704,8 +704,8 @@ describe('Craft rules: the fine details that the Studio adds by itself (SPEC.md 
   const tokens = (params: DesignParams) => deriveTokens(params, 'advise').css;
 
   it('has craft rules, each a complete record in plain words with an exact instruction, a source, an evidence grade, and a date', () => {
-    // The twelve, by name: a rule cannot leave or join the list without a change of this line (finding T6-13).
-    expect(CRAFT_RULES.map((r) => r.id)).toEqual(['steady-numerals', 'even-lines', 'press-gives', 'focus-ring', 'less-motion', 'short-moves', 'hover-with-a-pointer', 'nested-corners', 'clear-underlines', 'matching-controls', 'own-selection', 'long-words']);
+    // The fifteen, by name: a rule cannot leave or join the list without a change of this line (finding T6-13).
+    expect(CRAFT_RULES.map((r) => r.id)).toEqual(['steady-numerals', 'even-lines', 'press-gives', 'focus-ring', 'less-motion', 'short-moves', 'hover-with-a-pointer', 'nested-corners', 'clear-underlines', 'matching-controls', 'own-selection', 'long-words', 'forced-colors', 'more-contrast', 'print-ready']);
     expect(new Set(CRAFT_RULES.map((r) => r.id)).size).toBe(CRAFT_RULES.length);
     expect(new Set(CRAFT_RULES.map((r) => r.name)).size).toBe(CRAFT_RULES.length);
     for (const rule of CRAFT_RULES) {
@@ -853,9 +853,10 @@ describe('Craft rules: the fine details that the Studio adds by itself (SPEC.md 
     expect(rule('focus-ring').sources[0]!.text).toMatch(/this Studio’s own/);
     expect(rule('nested-corners').sources[0]!.text).toMatch(/this Studio’s own/);
     expect(rule('matching-controls').sources[0]!.basis).toBe('read');
-    // Three rules rest on the Studio's own judgment alone, and the report says which.
+    // Six rules rest on the Studio's own judgment alone, and the report says which: three of the first twelve and the three for
+    // the computer's own settings (added on 2026-12-11).
     const own = craftReport(DEFAULT_PARAMS, tokens(DEFAULT_PARAMS)).filter((line) => line.ownJudgment).map((line) => line.rule.id);
-    expect(own).toEqual(['clear-underlines', 'own-selection', 'long-words']);
+    expect(own).toEqual(['clear-underlines', 'own-selection', 'long-words', 'forced-colors', 'more-contrast', 'print-ready']);
   });
 });
 
