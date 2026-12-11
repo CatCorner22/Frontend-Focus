@@ -448,7 +448,7 @@ function DirectionsView(): React.JSX.Element {
           The Studio helps you decide how a website looks and feels, one small decision at a time. Today you leave with a project file that holds your Decisions, and with the Vision: seven files that an AI coding tool builds your page from. You find both on the Summary.
         </p>
         <p className="teach">
-          First pick a Direction below. Then {STEPS.length} short Steps let you change one thing at a time, like an eye exam: “which is better, 1 or 2?” You can stop at any point; the line under the top bar says whether your work is saved.
+          First pick a Direction below. Then {STEPS.length} short Steps let you change one thing at a time, like an eye exam: “which is better, 1 or 2?” You can stop at any point; the line under the top bar says whether your work is saved. Keep the Studio open in one tab at a time: in a test with Safari’s engine, two tabs of the downloaded file did not share the saved work.
         </p>
         <p className="teach">Every picture shows the same made-up dental practice, so that only the design differs. It is a sample; it is not your content. To put in your own words, open <a href="#content">Your content</a> at any time. The cards below keep the sample, so that only the design differs from card to card; every other preview then shows your words.</p>
         <div className="reverie-intro">

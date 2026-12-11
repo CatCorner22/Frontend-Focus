@@ -493,8 +493,11 @@ body[data-focus="fees"] .fees { margin-top: 0; }
    of each outside link written after it, and no box split across two sheets. */
 @media print {
   body::before, body::after, .skip, .site-header nav, .nav-actions, .sticky-call, .ov-bar { display: none !important; }
-  body { background: #fff; color: #000; }
-  .card { box-shadow: none; border: 1px solid #000; backdrop-filter: none; -webkit-backdrop-filter: none; break-inside: avoid; }
+  *, *::before, *::after { background: transparent !important; color: #000 !important; box-shadow: none !important; text-shadow: none !important; transition: none !important; animation: none !important; }
+  body { background: #fff !important; }
+  .btn { border: 1px solid #000 !important; }
+  .overlay-demo { display: none !important; }
+  .card { border: 1px solid #000; backdrop-filter: none; -webkit-backdrop-filter: none; break-inside: avoid; }
   h1, h2, h3 { break-after: avoid; color: #000; }
   a[href^="http"]::after { content: " (" attr(href) ")"; }
 }
@@ -564,13 +567,13 @@ body[data-focus="fees"] .fees { margin-top: 0; }
       </div>
       <form class="form card">
         <div class="field"><label for="m-name">Your name</label><input id="m-name" name="name" type="text" autocomplete="name"></div>
-        <div class="field"><label for="m-phone">Phone number</label><input id="m-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="m-phone-hint"><span class="hint" id="m-phone-hint">We call on working days between 8 and 5.</span></div>
+        <div class="field"><label for="m-phone">Phone number</label><input id="m-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="m-phone-hint"><span class="hint" id="m-phone-hint">We call you back during our opening hours.</span></div>
         <div class="field"><label for="m-note">What do you need?</label><textarea id="m-note" name="note"></textarea></div>
         <button class="btn btn-primary" type="button">Send my request</button>
       </form>
     </div>
   </section>
-  <section class="block overlay-demo" aria-label="Overlays, each shown open"><div class="wrap overlay-grid"><div class="ov"><p class="ov-name">Tooltip</p><div class="ov-stage"><p>We accept most <span class="ov-term" aria-describedby="ov-tip">dental plans</span>.</p><span class="ov-tip" id="ov-tip" role="tooltip">A plan pays part of the cost of a visit. Bring your card; we check it for you.</span></div></div></div></section>
+  <section class="block overlay-demo" aria-label="Overlays, each shown open"><div class="wrap overlay-grid"><div class="ov"><p class="ov-name">Tooltip</p><div class="ov-stage"><p>Every price includes <span class="ov-term" aria-describedby="ov-tip">tax</span>.</p><span class="ov-tip" id="ov-tip" role="tooltip">The price that you see is the price that you pay; nothing is added when you pay.</span></div></div></div></section>
 </main>
 <div class="sticky-call"><a class="btn btn-primary" role="link" tabindex="0">Book a visit</a></div>
 <footer class="site-footer"><div class="wrap"><span>Harbor Street Dental · 41 Harbor Street, Suite 2</span><span>Sample content for design preview.</span></div></footer>

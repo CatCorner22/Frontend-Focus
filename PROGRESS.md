@@ -106,6 +106,11 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-11 (fifth entry)
+- Work: decision D91, the rest of the open findings of trial 005 and review FTU2: VISION.md section 10; neutral sample texts (phone hint, two Overlay pictures); print rules that make every element black on white; one-tab advice on the first screen; plain words in the trial records and the cross-browser report.
+- Checks: `npm run check` exit 0 (383 unit tests, one new for section 10). `npm run e2e`: 572 of 573; the one failure was the contact picture of woody-creek-winter, changed by the new phone hint. The 39 contact pictures were redrawn; in 37 the change lies only at the hint line, in two (blue-hour-chapel, woody-creek-winter) the hint wraps to two lines and moves the form below it. The 162 picture tests then passed. Print checked in Chromium print emulation: no drawn element kept a color or background.
+- Not done: the security attacker and the drift auditor (stopped by the usage limit) have still not reviewed this work. XB-02 not checked in real Safari.
+
 - Date: 2026-12-11 (fourth entry)
 - Work: decision D90, finding TR5-01. The Fit check's command line gains `--with-folder`: it serves the files of the build's folder, read before the browser starts and looked up by name, and nothing else. Trial 005's folder as delivered now measures status 0 (`plugin/fit/trials/005/result-folder/`).
 - Tests first: `plugin/fit/e2e/folder.e2e.ts` (3 tests) failed without the change (3 of 3) and pass with it.

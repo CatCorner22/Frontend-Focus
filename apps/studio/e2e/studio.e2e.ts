@@ -275,6 +275,8 @@ describe('Studio: first screen', () => {
     expect(intro).toContain('how a website looks and feels');
     expect(intro).toContain(`${STEPS.length} short Steps`);
     expect(intro).toContain('made-up dental practice');
+    // Finding XB-02 and review finding FTU2-05: the person learns the one-tab advice before a second tab can lose their work.
+    expect(intro).toContain('Keep the Studio open in one tab at a time');
     expect(await page.locator('.save-state').innerText()).toBe('Nothing to save yet');
     expect(errors).toEqual([]);
     expect(requests).toEqual([]);

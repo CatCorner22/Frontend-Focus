@@ -1,5 +1,7 @@
 # The fourth build trial (the first run of the build command's steps in Claude Code): record
 
+**In plain words (added after review finding FTU2-09).** A *build trial* is one test run: a builder makes a website page from the Vision, the seven files that the Studio writes. The *Fit check* is Focus's measuring program: it opens the page in a browser and compares it with the Vision. It ends with a *status*: **0 means it found no problem in what it measures, 1 means it found at least one** (0 is the good result, as in "zero problems"). Its report is the *receipt*. A *Floor* is a requirement that every Vision writes (for example A7: a person who moves through the page with the keyboard can always see where they are); for most Floors the program checks only a part, and a person must check the rest. *Overlays* are small helpers that appear over the page, such as a tooltip. A *Direction* is a complete starting look. "D84" and similar names point to decisions in `DECISIONS.md`. The texts about a dental practice come from the Studio's sample page, which every new project starts with until the owner enters their own words.
+
 Date of the run: 2026-12-11. This is one run: one builder, one project, one page. It is a first measurement, not a rate.
 
 ## Instruction
@@ -13,7 +15,7 @@ The project (`project.json`) is a bakery, "Juniper Street Bakery": the Direction
 ## What the run shows
 
 - **The program's status was 0: no deviation** in requests, colors, typefaces, corner radii, contrast, content, width, and the checked part of 35 Floor requirements (including the new A7 part). `RECEIPT.md` has the full receipt.
-- **Not measured:** 27 contrast readings, because the three facts are drawn over a partly transparent band. A person must judge them.
+- **Not measured:** 27 contrast readings: the three short facts under the first screen (such as "6 days, open each week") stand on a see-through band, so the program cannot tell their background color. 27 = those texts at each window width and reading. A person must judge them by eye.
 - **Not shipped:** the form's address `/order`. The owner must create it; the page cannot receive data.
 - **What the builder judged or chose:** `judged.txt`, nine lines. Three placeholders of the sample dental practice were still in the project (the facts, one price, the menu words); the builder replaced or left them out, and says so.
 - The builder compared screenshots of the page and of `mockup.html` at 1280 and 375 pixels by eye: the look matches; the page leaves out the Overlay pictures (as the Vision asks), the three "About …" links, and the dental price.

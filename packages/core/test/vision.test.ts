@@ -25,6 +25,24 @@ function worked(): Project {
 const plain = (): Project => createProject('Untitled');
 
 describe('The Vision, first slice (SPEC.md section 2.6)', () => {
+  it('settles in section 10 each place where two instructions seemed to differ (decision D91, trial 005, review FTU2)', () => {
+    const sampleMd = visionMd(plain());
+    const ownMd = visionMd(allOwn(plain()));
+    const fixMd = visionMd({ ...allOwn(plain()), a11y: 'enforce' });
+    for (const md of [sampleMd, ownMd, fixMd]) {
+      expect(md.match(/^## 10\. Where two instructions seem to differ$/gm)).toHaveLength(1);
+      // Section 10 stands last, after the component sheet.
+      expect(md.indexOf('## 10. ')).toBeGreaterThan(md.indexOf('## 9. '));
+      for (const part of ['- Raw values in `mockup.html`.', '- Pictures that `mockup.html` hides at some widths.', '- The typefaces’ licence texts.', '- “On the server”.']) expect(md, part).toContain(part);
+    }
+    // The line on sample texts stands only where sample texts remain.
+    expect(sampleMd).toContain('- The sample texts.');
+    expect(ownMd).not.toContain('- The sample texts.');
+    // The line on people with disabilities stands only where section 7 writes none of their requirements.
+    expect(ownMd).toContain('- The parts and people with disabilities.');
+    expect(fixMd).not.toContain('- The parts and people with disabilities.');
+  });
+
   it('writes seven files, and writes the same files again for the same project', () => {
     const files = writeVision(worked());
     expect(Object.keys(files)).toEqual([...VISION_FILES]);

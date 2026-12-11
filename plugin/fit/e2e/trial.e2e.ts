@@ -20,6 +20,12 @@ afterAll(async () => {
   await browser.close();
 });
 
+/** The Mockup's sample texts that decision D91 changed: [today's text, the text that the stored trials hold]. */
+const D91_TEXTS: readonly (readonly [string, string])[] = [
+  ['We call you back during our opening hours.', 'We call on working days between 8 and 5.'],
+  ['Every price includes <span class="ov-term" aria-describedby="ov-tip">tax</span>.</p><span class="ov-tip" id="ov-tip" role="tooltip">The price that you see is the price that you pay; nothing is added when you pay.', 'We accept most <span class="ov-term" aria-describedby="ov-tip">dental plans</span>.</p><span class="ov-tip" id="ov-tip" role="tooltip">A plan pays part of the cost of a visit. Bring your card; we check it for you.'],
+  ['<h3>Cancel your order for Tuesday?</h3><p>We give the time to someone else. You cannot take this back.</p><div class="ov-actions"><span class="btn btn-primary">Cancel the order</span><span class="btn ov-quiet">Keep the order</span>', '<h3>Cancel your visit on Tuesday?</h3><p>We give the time to another patient. You cannot take this back.</p><div class="ov-actions"><span class="btn btn-primary">Cancel the visit</span><span class="btn ov-quiet">Keep the visit</span>'],
+];
 const readIn = (id: string, ...parts: string[]): string => readFileSync(join(process.cwd(), 'plugin/fit/trials', id, ...parts), 'utf8');
 const receiptOf = (id: string): Receipt => JSON.parse(readIn(id, 'receipt.json')) as Receipt;
 
@@ -61,7 +67,16 @@ for (const id of ['001', '002', '003']) {
         const now = today[name] ?? '';
         if (name === 'mockup.html') {
           expect(now.split(MODE_CSS), 'the mode rules appear exactly once').toHaveLength(2);
-          expect(read('files', name), name).toBe(now.replace(MODE_CSS, ''));
+          // A third exception, added on 2026-12-11 (decision D91): three sample texts of the Mockup changed, because they spoke of a
+          // dental practice or of fixed hours in every project. Each new text must stand in today's file at most once, and the old
+          // text never; with each new text put back to the old one, the file must equal the stored one letter for letter.
+          let then = now.replace(MODE_CSS, '');
+          for (const [text, old] of D91_TEXTS) {
+            expect(then.split(text).length, text).toBeLessThanOrEqual(2);
+            expect(then).not.toContain(old);
+            then = then.replace(text, old);
+          }
+          expect(read('files', name), name).toBe(then);
         } else expect(read('files', name), name).toBe(now);
       }
       // `VISION.md` is the file that the helper received. Trial 003 ran with the first draft of the Floors: the stored file and today's

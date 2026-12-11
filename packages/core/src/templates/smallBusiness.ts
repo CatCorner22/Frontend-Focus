@@ -168,8 +168,11 @@ export const MODE_CSS = `
    of each outside link written after it, and no box split across two sheets. */
 @media print {
   body::before, body::after, .skip, .site-header nav, .nav-actions, .sticky-call, .ov-bar { display: none !important; }
-  body { background: #fff; color: #000; }
-  .card { box-shadow: none; border: 1px solid #000; backdrop-filter: none; -webkit-backdrop-filter: none; break-inside: avoid; }
+  *, *::before, *::after { background: transparent !important; color: #000 !important; box-shadow: none !important; text-shadow: none !important; transition: none !important; animation: none !important; }
+  body { background: #fff !important; }
+  .btn { border: 1px solid #000 !important; }
+  .overlay-demo { display: none !important; }
+  .card { border: 1px solid #000; backdrop-filter: none; -webkit-backdrop-filter: none; break-inside: avoid; }
   h1, h2, h3 { break-after: avoid; color: #000; }
   a[href^="http"]::after { content: " (" attr(href) ")"; }
 }
@@ -542,8 +545,8 @@ const OVERLAY_NAMES: Record<(typeof MOCKUP_OVERLAYS)[number], string> = {
 };
 
 const OVERLAY_PICTURES: Record<(typeof MOCKUP_OVERLAYS)[number], (action: string) => string> = {
-  tooltip: () => '<p>We accept most <span class="ov-term" aria-describedby="ov-tip">dental plans</span>.</p><span class="ov-tip" id="ov-tip" role="tooltip">A plan pays part of the cost of a visit. Bring your card; we check it for you.</span>',
-  confirm: () => '<div class="card ov-dialog" role="group" aria-label="A question before an action that cannot be taken back"><h3>Cancel your visit on Tuesday?</h3><p>We give the time to another patient. You cannot take this back.</p><div class="ov-actions"><span class="btn btn-primary">Cancel the visit</span><span class="btn ov-quiet">Keep the visit</span></div></div>',
+  tooltip: () => '<p>Every price includes <span class="ov-term" aria-describedby="ov-tip">tax</span>.</p><span class="ov-tip" id="ov-tip" role="tooltip">The price that you see is the price that you pay; nothing is added when you pay.</span>',
+  confirm: () => '<div class="card ov-dialog" role="group" aria-label="A question before an action that cannot be taken back"><h3>Cancel your order for Tuesday?</h3><p>We give the time to someone else. You cannot take this back.</p><div class="ov-actions"><span class="btn btn-primary">Cancel the order</span><span class="btn ov-quiet">Keep the order</span></div></div>',
   notice: () => '<div class="card ov-toast" role="status"><span>Your request was sent. We call you back today.</span><span class="btn ov-quiet">Close</span></div>',
   'field-error': () => '<div class="field ov-error"><label for="ov-phone">Phone number</label><input id="ov-phone" type="text" value="555-01" readonly aria-invalid="true" aria-describedby="ov-phone-error"><p class="ov-message" id="ov-phone-error"><span class="ov-mark" aria-hidden="true">!</span><span>This number is too short. Enter all ten digits, for example 555 010 0199.</span></p></div>',
   loading: () => '<div class="card ov-skeleton" role="img" aria-label="Gray shapes stand in for a picture and three lines of text while they load"><span></span><span></span><span></span><span></span></div>',
@@ -673,7 +676,7 @@ ${SMALL_BUSINESS_CSS}
       </div>
       <form class="form card"${inert ? '' : ' action="#contact" method="post"'}>
         <div class="field"><label for="m-name">Your name</label><input id="m-name" name="name" type="text" autocomplete="name"></div>
-        <div class="field"><label for="m-phone">Phone number</label><input id="m-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="m-phone-hint"><span class="hint" id="m-phone-hint">We call on working days between 8 and 5.</span></div>
+        <div class="field"><label for="m-phone">Phone number</label><input id="m-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="m-phone-hint"><span class="hint" id="m-phone-hint">We call you back during our opening hours.</span></div>
         <div class="field"><label for="m-note">What do you need?</label><textarea id="m-note" name="note"></textarea></div>
         <button class="btn btn-primary" type="${inert ? 'button' : 'submit'}">Send my request</button>
       </form>

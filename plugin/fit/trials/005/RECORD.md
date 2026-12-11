@@ -1,5 +1,7 @@
 # The fifth build trial (the first independent build from a Vision): record
 
+**In plain words (added after review finding FTU2-09).** A *build trial* is one test run: a builder makes a website page from the Vision, the seven files that the Studio writes. The *Fit check* is Focus's measuring program: it opens the page in a browser and compares it with the Vision. It ends with a *status*: **0 means it found no problem in what it measures, 1 means it found at least one** (0 is the good result, as in "zero problems"). Its report is the *receipt*. A *Floor* is a requirement that every Vision writes (for example A7: a person who moves through the page with the keyboard can always see where they are); for most Floors the program checks only a part, and a person must check the rest. *Overlays* are small helpers that appear over the page, such as a tooltip. A *Direction* is a complete starting look. "D84" and similar names point to decisions in `DECISIONS.md`. The texts about a dental practice come from the Studio's sample page, which every new project starts with until the owner enters their own words.
+
 Date of the run: 2026-12-11. This is one run: one builder, one project, one page. It is a first measurement, not a rate.
 
 ## Instruction

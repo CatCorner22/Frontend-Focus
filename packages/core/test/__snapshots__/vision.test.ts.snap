@@ -867,7 +867,17 @@ A film or a recording on the page: a tour of the shop, a short talk.
 - Could not load: Say so in words, with a link to the file or the transcript.
 - Keyboard: The browser’s own controls: Space plays and pauses when they are in use.
 - Floor requirements that it must meet (section 7): P4, S2.
-"
+
+
+## 10. Where two instructions seem to differ
+
+Each line below names two instructions that a builder read as a contradiction, and says which one decides.
+
+- The sample texts. Item 4 of “How to read this file” calls every word of \`mockup.html\` content for the page, but section 1 names texts that are the sample dental practice’s words. Section 1 decides: those texts are placeholders. Replace each with the owner’s words where this file or the owner gives them. Where none is given, leave the part out, or keep the placeholder and write a line about it in \`judged.txt\`. Never invent a fact about the business: a year, a price, an opening hour, a number of customers.
+- Raw values in \`mockup.html\`. Item 3 of “How to read this file” forbids inventing a size or copying a raw value, but \`mockup.html\` writes some layout measures as numbers: a text width such as \`18ch\`, a box width in \`rem\`, a picture’s ratio such as \`4 / 5\`, and the black and white of its print rules. Those numbers are part of the design: copy them from \`mockup.html\` as they stand. Item 3 forbids a value that neither \`tokens.css\` nor \`mockup.html\` holds.
+- Pictures that \`mockup.html\` hides at some widths. Hiding an \`<img>\` does not stop the browser from downloading it. Put such a picture in a \`<picture>\` element whose \`<source>\` carries the width at which the design shows it, or load it lazily, so that a phone does not download a picture that it never shows.
+- The typefaces’ licence texts. \`FONTS.md\` says to keep each licence text with the font files, but the Vision holds no licence text. Copy the \`LICENSE\` file of each package that \`FONTS.md\` names into the site’s font folder before the site is published. A site that ships a font without its licence text is not finished; say so to the owner if you cannot copy it.
+- “On the server”. Some parts of section 9 say to check an answer again on the server. That is the program that receives the form’s answers. A site that is only files has none, and the form then reaches nobody. Build the form as section 9 says, and tell the owner that a person must provide the program that receives it."
 `;
 
 exports[`The Vision, first slice (SPEC.md section 2.6) > keeps VISION.md as stored under “Fix for me” and under “Off”, so that a change of any Floor’s text is seen and decided (M6 gate, T8-16) > a worked project, contrast checks off: VISION.md 1`] = `
@@ -1658,7 +1668,18 @@ A film or a recording on the page: a tour of the shop, a short talk.
 - Could not load: Say so in words, with a link to the file or the transcript.
 - Keyboard: The browser’s own controls: Space plays and pauses when they are in use.
 - Floor requirements that it must meet (section 7): P4, S2.
-"
+
+
+## 10. Where two instructions seem to differ
+
+Each line below names two instructions that a builder read as a contradiction, and says which one decides.
+
+- The sample texts. Item 4 of “How to read this file” calls every word of \`mockup.html\` content for the page, but section 1 names texts that are the sample dental practice’s words. Section 1 decides: those texts are placeholders. Replace each with the owner’s words where this file or the owner gives them. Where none is given, leave the part out, or keep the placeholder and write a line about it in \`judged.txt\`. Never invent a fact about the business: a year, a price, an opening hour, a number of customers.
+- Raw values in \`mockup.html\`. Item 3 of “How to read this file” forbids inventing a size or copying a raw value, but \`mockup.html\` writes some layout measures as numbers: a text width such as \`18ch\`, a box width in \`rem\`, a picture’s ratio such as \`4 / 5\`, and the black and white of its print rules. Those numbers are part of the design: copy them from \`mockup.html\` as they stand. Item 3 forbids a value that neither \`tokens.css\` nor \`mockup.html\` holds.
+- Pictures that \`mockup.html\` hides at some widths. Hiding an \`<img>\` does not stop the browser from downloading it. Put such a picture in a \`<picture>\` element whose \`<source>\` carries the width at which the design shows it, or load it lazily, so that a phone does not download a picture that it never shows.
+- The typefaces’ licence texts. \`FONTS.md\` says to keep each licence text with the font files, but the Vision holds no licence text. Copy the \`LICENSE\` file of each package that \`FONTS.md\` names into the site’s font folder before the site is published. A site that ships a font without its licence text is not finished; say so to the owner if you cannot copy it.
+- “On the server”. Some parts of section 9 say to check an answer again on the server. That is the program that receives the form’s answers. A site that is only files has none, and the form then reaches nobody. Build the form as section 9 says, and tell the owner that a person must provide the program that receives it.
+- The parts and people with disabilities. Contrast checks is not “Fix for me” for this project, so section 7 writes no requirement for people with disabilities, and section 9 names none beside its parts. The states and keys that section 9 lists still apply: they are how each part works, not extra requirements."
 `;
 
 exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as stored for two projects, so that a change of any line is seen and decided > a worked project: VISION.md 1`] = `
@@ -2450,7 +2471,18 @@ A film or a recording on the page: a tour of the shop, a short talk.
 - Could not load: Say so in words, with a link to the file or the transcript.
 - Keyboard: The browser’s own controls: Space plays and pauses when they are in use.
 - Floor requirements that it must meet (section 7): P4, S2.
-"
+
+
+## 10. Where two instructions seem to differ
+
+Each line below names two instructions that a builder read as a contradiction, and says which one decides.
+
+- The sample texts. Item 4 of “How to read this file” calls every word of \`mockup.html\` content for the page, but section 1 names texts that are the sample dental practice’s words. Section 1 decides: those texts are placeholders. Replace each with the owner’s words where this file or the owner gives them. Where none is given, leave the part out, or keep the placeholder and write a line about it in \`judged.txt\`. Never invent a fact about the business: a year, a price, an opening hour, a number of customers.
+- Raw values in \`mockup.html\`. Item 3 of “How to read this file” forbids inventing a size or copying a raw value, but \`mockup.html\` writes some layout measures as numbers: a text width such as \`18ch\`, a box width in \`rem\`, a picture’s ratio such as \`4 / 5\`, and the black and white of its print rules. Those numbers are part of the design: copy them from \`mockup.html\` as they stand. Item 3 forbids a value that neither \`tokens.css\` nor \`mockup.html\` holds.
+- Pictures that \`mockup.html\` hides at some widths. Hiding an \`<img>\` does not stop the browser from downloading it. Put such a picture in a \`<picture>\` element whose \`<source>\` carries the width at which the design shows it, or load it lazily, so that a phone does not download a picture that it never shows.
+- The typefaces’ licence texts. \`FONTS.md\` says to keep each licence text with the font files, but the Vision holds no licence text. Copy the \`LICENSE\` file of each package that \`FONTS.md\` names into the site’s font folder before the site is published. A site that ships a font without its licence text is not finished; say so to the owner if you cannot copy it.
+- “On the server”. Some parts of section 9 say to check an answer again on the server. That is the program that receives the form’s answers. A site that is only files has none, and the form then reaches nobody. Build the form as section 9 says, and tell the owner that a person must provide the program that receives it.
+- The parts and people with disabilities. Contrast checks is not “Fix for me” for this project, so section 7 writes no requirement for people with disabilities, and section 9 names none beside its parts. The states and keys that section 9 lists still apply: they are how each part works, not extra requirements."
 `;
 
 exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as stored for two projects, so that a change of any line is seen and decided > a worked project: tokens.css 1`] = `
@@ -4223,7 +4255,18 @@ A film or a recording on the page: a tour of the shop, a short talk.
 - Could not load: Say so in words, with a link to the file or the transcript.
 - Keyboard: The browser’s own controls: Space plays and pauses when they are in use.
 - Floor requirements that it must meet (section 7): P4, S2.
-"
+
+
+## 10. Where two instructions seem to differ
+
+Each line below names two instructions that a builder read as a contradiction, and says which one decides.
+
+- The sample texts. Item 4 of “How to read this file” calls every word of \`mockup.html\` content for the page, but section 1 names texts that are the sample dental practice’s words. Section 1 decides: those texts are placeholders. Replace each with the owner’s words where this file or the owner gives them. Where none is given, leave the part out, or keep the placeholder and write a line about it in \`judged.txt\`. Never invent a fact about the business: a year, a price, an opening hour, a number of customers.
+- Raw values in \`mockup.html\`. Item 3 of “How to read this file” forbids inventing a size or copying a raw value, but \`mockup.html\` writes some layout measures as numbers: a text width such as \`18ch\`, a box width in \`rem\`, a picture’s ratio such as \`4 / 5\`, and the black and white of its print rules. Those numbers are part of the design: copy them from \`mockup.html\` as they stand. Item 3 forbids a value that neither \`tokens.css\` nor \`mockup.html\` holds.
+- Pictures that \`mockup.html\` hides at some widths. Hiding an \`<img>\` does not stop the browser from downloading it. Put such a picture in a \`<picture>\` element whose \`<source>\` carries the width at which the design shows it, or load it lazily, so that a phone does not download a picture that it never shows.
+- The typefaces’ licence texts. \`FONTS.md\` says to keep each licence text with the font files, but the Vision holds no licence text. Copy the \`LICENSE\` file of each package that \`FONTS.md\` names into the site’s font folder before the site is published. A site that ships a font without its licence text is not finished; say so to the owner if you cannot copy it.
+- “On the server”. Some parts of section 9 say to check an answer again on the server. That is the program that receives the form’s answers. A site that is only files has none, and the form then reaches nobody. Build the form as section 9 says, and tell the owner that a person must provide the program that receives it.
+- The parts and people with disabilities. Contrast checks is not “Fix for me” for this project, so section 7 writes no requirement for people with disabilities, and section 9 names none beside its parts. The states and keys that section 9 lists still apply: they are how each part works, not extra requirements."
 `;
 
 exports[`The Vision, first slice (SPEC.md section 2.6) > keeps the four files as stored for two projects, so that a change of any line is seen and decided > the plain start: tokens.css 1`] = `
