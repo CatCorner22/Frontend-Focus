@@ -368,7 +368,7 @@ function OwnCardActions({ id, name }: { id: string; name: string }): React.JSX.E
   );
 }
 
-function DirectionCard({ direction, own = false }: { direction: Direction; own?: boolean }): React.JSX.Element {
+function DirectionCard({ direction, own = false, gone = false }: { direction: Direction; own?: boolean; gone?: boolean }): React.JSX.Element {
   const project = useStudio((s) => s.project);
   const request = useStudio((s) => s.requestDirection);
   const skins = skinsOf(direction);
@@ -419,8 +419,9 @@ function DirectionCard({ direction, own = false }: { direction: Direction; own?:
           </p>
         )}
         {own && <p className="hint">Your own; no source, not reviewed.</p>}
+        {gone && <p className="note own-gone">Removed in another tab or window. This card stays until your next change to your own Directions; you can no longer start from it.</p>}
         {own && <OwnCardActions id={direction.id} name={direction.name} />}
-        <button type="button" className="btn primary" onClick={() => request(skin ? { ...direction, params } : direction, skin)}>Start from {direction.name}</button>
+        <button type="button" className="btn primary" disabled={gone} onClick={() => request(skin ? { ...direction, params } : direction, skin)}>Start from {direction.name}</button>
       </div>
     </article>
   );
@@ -478,7 +479,7 @@ function DirectionsView(): React.JSX.Element {
         <details id="group-own" className="direction-group" open>
           <summary><h2>Your own</h2><span>{s.own.length === 1 ? '1 Direction' : `${s.own.length} Directions`}</span></summary>
           <div className="direction-grid">
-            {s.own.map((d) => <DirectionCard key={d.id} direction={asDirection(d)} own />)}
+            {s.own.map((d) => <DirectionCard key={d.id} direction={asDirection(d)} own gone={s.ownGone.includes(d.id)} />)}
           </div>
         </details>
       )}

@@ -106,6 +106,12 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-11 (sixth entry)
+- Work: decision D92. VT-01: the picture test gains a per-square measure (fewer than 5 clearly different pixels in any 20 by 20 square); a new test shows that one changed line of small text passes the old measures and fails the new one. XB-01: a card of an own Direction that another tab removed stays, marked, when the window gets the focus; a message names it.
+- Measurement behind the limit: the 39 contact pictures changed by D91's hint reached 8 to 178 clearly different pixels in their densest square; two full runs of the 117 stored pictures (picture tests only) stayed below 5.
+- Tests first: the new XB-01 test failed without the change (the card vanished).
+- Checks: `npm run check` exit 0 (383); `npm run e2e` exit 0, 575 of 575 (2,211 s); the Studio's tests in Firefox 159, 166 of 166 (before: 164 of 165).
+
 - Date: 2026-12-11 (fifth entry)
 - Work: decision D91, the rest of the open findings of trial 005 and review FTU2: VISION.md section 10; neutral sample texts (phone hint, two Overlay pictures); print rules that make every element black on white; one-tab advice on the first screen; plain words in the trial records and the cross-browser report.
 - Checks: `npm run check` exit 0 (383 unit tests, one new for section 10). `npm run e2e`: 572 of 573; the one failure was the contact picture of woody-creek-winter, changed by the new phone hint. The 39 contact pictures were redrawn; in 37 the change lies only at the hint line, in two (blue-hour-chapel, woody-creek-winter) the hint wraps to two lines and moves the form below it. The 162 picture tests then passed. Print checked in Chromium print emulation: no drawn element kept a color or background.

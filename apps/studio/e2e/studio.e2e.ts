@@ -3208,6 +3208,35 @@ describe('Studio: a Direction of the owner’s own (SPEC.md section 2.3; docs/re
     await context.close();
   });
 
+  it('keeps the card of a Direction that another tab removed, marked, when this window gets the focus, and says why (finding XB-01)', async () => {
+    const { context, page } = await twoKept('Removed elsewhere');
+    const other = await context.newPage();
+    await other.goto(`${pageUrl}#directions`);
+    await page.goto(`${pageUrl}#directions`);
+    await ownCard(page, 'First of mine').waitFor();
+    await ownCard(other, 'First of mine').getByRole('button', { name: 'Remove' }).click();
+    await other.getByRole('dialog').getByRole('button', { name: 'Yes, remove it for good' }).click();
+    await expect.poll(async () => (await ownStored(other)).map((d) => d.name)).toEqual(['Second of mine']);
+    // A click into this window can bring its focus with it (Firefox, two windows side by side). The card must not vanish under
+    // the pointer: it stays, marked, its start button is off, and the screen says what another tab removed.
+    await page.evaluate(() => window.dispatchEvent(new FocusEvent('focus')));
+    await expect.poll(() => page.locator('.banner:not(.hold)').innerText()).toContain('Your own Direction “First of mine” was removed in another tab or window.');
+    expect(await page.locator('#group-own .direction h3').allInnerTexts()).toEqual(['First of mine', 'Second of mine']);
+    expect(await ownCard(page, 'First of mine').locator('.own-gone').innerText()).toContain('Removed in another tab or window.');
+    expect(await ownCard(page, 'First of mine').getByRole('button', { name: 'Start from First of mine' }).isDisabled()).toBe(true);
+    expect(await ownCard(page, 'Second of mine').locator('.own-gone').count()).toBe(0);
+    // A second focus does not say it again.
+    await page.evaluate(() => window.dispatchEvent(new FocusEvent('focus')));
+    expect(await page.locator('#group-own .direction h3').allInnerTexts()).toEqual(['First of mine', 'Second of mine']);
+    // An action on the marked card does nothing, says why, and the list then shows what storage holds.
+    await ownCard(page, 'First of mine').getByRole('button', { name: 'Rename' }).click();
+    await page.getByLabel('New name for “First of mine”').fill('Too late');
+    await page.getByRole('button', { name: 'Save the name' }).click();
+    expect(await page.locator('.banner:not(.hold)').innerText()).toContain('That Direction is no longer here: it was removed in another tab or window.');
+    await expect.poll(() => page.locator('#group-own .direction h3').allInnerTexts()).toEqual(['Second of mine']);
+    await context.close();
+  });
+
   it('adds only inert text from a file whose entries carry markup, script, extra parts, and signs that change the direction of writing', async () => {
     const { context, page, errors, requests } = await summary('Hostile file');
     let dialogs = 0;
