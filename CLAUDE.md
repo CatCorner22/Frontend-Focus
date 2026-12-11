@@ -4,12 +4,12 @@ Read `PLAN.md`, then `PROGRESS.md`, then `DECISIONS.md`, before you do anything 
 
 ## What this repository is
 
-"Frontend Focus" (the owner's name for it since 2026-11-17, decision D75; it was "Refraction"): a personal tool for its owner. Two halves share one core.
+"Frontend Focus" (the owner's name for it since 2026-11-17, decision D75; it was "Refraction"): a tool that its owner first built for personal use and now gives away (decision D83). Two halves share one core.
 
 - **Studio**: a web app. The owner picks design Options one Step at a time; the Studio writes the Vision.
 - **Fitter**: a Claude Code plugin. It makes Claude build from the Vision, render the build, measure it, and repair it.
 
-The tool is for the owner alone. Do not add accounts, payments, analytics, or marketing features.
+The owner gives the tool away free and accepts donations, so that people with no design training can build good-looking websites and apps (decision D83). Do not add accounts, payments, donation buttons, analytics, or marketing features until the owner asks for each.
 
 ## Defined terms (use each term for one concept only)
 

@@ -91,6 +91,11 @@ export interface FloorFacts {
   blockingHeadScripts: number;
   /** Every drawn pointer target, for Floor A9: a link with an href, a button, a field, a summary, or a control role. */
   targets: TargetBox[];
+  /**
+   * Floor A7: the drawn elements that can take the focus and whose look did not change at all when the program focused them (outline,
+   * shadow, border, background, color, and underline of the element, its ::before and ::after, and its parent; the element's place and size). Added 2026-12-11 (D86).
+   */
+  focusUnchanged: string[];
 }
 
 /** Runs inside the page, in the program's own world. It stands alone: it uses nothing from this file. */
@@ -206,9 +211,40 @@ export function collectFloorFacts(): FloorFacts {
     return { label: label(el), left: r.left, top: r.top, width: r.width, height: r.height, inline };
   }));
 
+  // Floor A7: focus each drawn element that can take the focus, without scrolling, and compare its look before and after. A script focus
+  // after no pointer input draws the keyboard focus style in Chromium (`:focus-visible` matches; measured 2026-12-11). The page's own
+  // focus and scroll position are put back afterwards.
+  // Only what draws counts: an outline or a border with no style or no width draws nothing, whatever its color or offset says, and an
+  // underline's color draws only with the underline.
+  const look = (el: Element): string => [el, el.parentElement].flatMap((owner) => (owner === null ? [] : [null, '::before', '::after'].map((part) => {
+    const s = getComputedStyle(owner, part);
+    const v = (name: string): string => s.getPropertyValue(name);
+    const outline = v('outline-style') === 'none' || parseFloat(v('outline-width')) === 0 ? 'none' : `${v('outline-style')} ${v('outline-width')} ${v('outline-color')} ${v('outline-offset')}`;
+    const sides = ['top', 'right', 'bottom', 'left'].map((side) => (v(`border-${side}-style`) === 'none' || parseFloat(v(`border-${side}-width`)) === 0 ? 'none' : `${v(`border-${side}-style`)} ${v(`border-${side}-width`)} ${v(`border-${side}-color`)}`));
+    const line = v('text-decoration-line') === 'none' ? 'none' : `${v('text-decoration-line')} ${v('text-decoration-thickness')} ${v('text-decoration-color')}`;
+    return [outline, ...sides, v('box-shadow'), v('background-color'), v('background-image'), v('color'), line].join('|');
+  }))).join('#') + (() => {
+    // A part that moves or grows when focused, such as a skip link that slides into view, changes its look too.
+    const r = el.getBoundingClientRect();
+    return `@${[r.left, r.top, r.width, r.height].map((n) => Math.round(n)).join(',')}`;
+  })();
+  const before0 = document.activeElement;
+  const [scrollX0, scrollY0] = [window.scrollX, window.scrollY];
+  const focusUnchanged: string[] = [];
+  for (const el of capped('focusChecked', focusable)) {
+    if (!(el instanceof HTMLElement || el instanceof SVGElement)) continue;
+    const rest = look(el);
+    el.focus({ preventScroll: true });
+    if (document.activeElement === el && look(el) === rest) focusUnchanged.push(label(el));
+    el.blur();
+  }
+  if (before0 instanceof HTMLElement && before0 !== document.body) before0.focus({ preventScroll: true });
+  window.scrollTo(scrollX0, scrollY0);
+
   return {
     cutLists,
     targets,
+    focusUnchanged: focusUnchanged.slice(0, MAX),
     lang: attr(document.documentElement, 'lang'),
     titles: capped('titles', all('head title').map((t) => collapse(t.textContent ?? ''))),
     descriptions: capped('descriptions', meta('description')),
@@ -267,6 +303,7 @@ export const CHECKED_PART: Readonly<Record<string, string>> = {
   A3: 'every form field is tied to a label that holds words, or carries a name',
   A4: 'every link and every button holds words or carries a name',
   A5: 'the html element has a lang value of a valid form',
+  A7: 'each drawn element that takes the focus, when the program focuses it, changes its outline, shadow, border, background, color, underline, place, or size (or its ::before, ::after, or parent does)',
   A9: 'every drawn pointer target: its size and, under 24 by 24 pixels, the spacing test of the standard; a link in a sentence is not counted; equivalent controls and essential sizes stay with a person',
   A10: 'the page has exactly one main landmark',
   A11: 'the first element that is drawn and can take the focus is a link to a place in the page, and a main landmark exists',
@@ -320,6 +357,7 @@ export function floorFindings(facts: FloorFacts, written: readonly string[], htt
   listed(['A3'], facts.fieldsWithoutLabel, 'form field has no label', 'form fields have no label');
   listed(['A4'], facts.controlsWithoutName, 'link or button has no name', 'links or buttons have no name');
   if (!LANG.test(facts.lang)) say(['A5', 'Q13'], facts.lang === '' ? 'the html element has no lang value' : 'the html element’s lang value has no valid form');
+  listed(['A7'], facts.focusUnchanged, 'element that takes the focus shows no change when focused', 'elements that take the focus show no change when focused');
   listed(['A9'], targetFailures(facts.targets).map((t) => t.label), 'pointer target is under 24 by 24 pixels and crowded: its 24 pixel circle touches another target', 'pointer targets are under 24 by 24 pixels and crowded: their 24 pixel circles touch another target');
   if (facts.mainCount !== 1) say(['A10'], `the page has ${some(facts.mainCount, 'main landmark', 'main landmarks')}, not one`);
   if (facts.h1Count !== 1) say(['Q7'], `the page has ${some(facts.h1Count, 'first-level heading', 'first-level headings')}, not one`);
@@ -403,6 +441,7 @@ export function checkedFacts(raw: unknown): FloorFacts {
     fieldsWithoutMaxlength: strs(r['fieldsWithoutMaxlength']), anchorsWithoutHref: strs(r['anchorsWithoutHref']), unsized: strs(r['unsized']), highPriorityImages: num(r['highPriorityImages']),
     fontFaces: Array.isArray(r['fontFaces']) ? r['fontFaces'].slice(0, 200).filter(isObject).map((f) => ({ family: str(f['family']), src: str(f['src']), display: str(f['display']) })) : [],
     blockingHeadScripts: num(r['blockingHeadScripts']),
+    focusUnchanged: strs(r['focusUnchanged']),
     targets: Array.isArray(r['targets']) ? r['targets'].slice(0, 200).filter(isObject).map((t) => ({ label: str(t['label']), left: num(t['left']), top: num(t['top']), width: num(t['width']), height: num(t['height']), inline: t['inline'] === true })) : [],
   };
 }

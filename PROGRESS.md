@@ -106,6 +106,33 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-11 (fourth entry)
+- Work: decision D90, finding TR5-01. The Fit check's command line gains `--with-folder`: it serves the files of the build's folder, read before the browser starts and looked up by name, and nothing else. Trial 005's folder as delivered now measures status 0 (`plugin/fit/trials/005/result-folder/`).
+- Tests first: `plugin/fit/e2e/folder.e2e.ts` (3 tests) failed without the change (3 of 3) and pass with it.
+- Checks: `npm run check` exit 0 (382); every Fit check browser test, `plugin/fit/e2e`, 246 of 246 (1,122 s). The Studio's tests were not run again: no Studio, Mockup, or saving code changed since the full run of the third entry.
+
+- Date: 2026-12-11 (third entry)
+- Work: trial 005 (the first independent build) and the fixes that it and the first-time user's review found. Decision D89.
+- Trial 005: a helper that never saw the Fit check built the bakery page from the Vision as a site folder. As delivered: status 1, 11 deviations, because the Fit check stops requests for the page's own files (finding TR5-01, open). As one file (`bundle.py`, four listed changes), with page scripts run: status 0, no deviation. Record: `plugin/fit/trials/005/RECORD.md`.
+- Fixed in the Vision text: build only the parts the page uses; script rule stated; error state names `--text`; table digits follow section 4; which source wins where `mockup.html` and the sheet differ; JSON-LD line drops a false reason (measured); Basis line; dental example. Fixed in the Studio: the Summary names section 9. Trial 004's record says its Vision is older.
+- Reviewers: the first-time user's review finished (14 findings, `redteam/reports/2026-12-11-first-time-user.md`). The security attacker and the drift auditor stopped early: the account's usage limit ended their runs before they wrote reports. They have not reviewed this work; hard rule 12 is not met for this unit until they run.
+- Checks: `npm run check` exit 0 (382 unit tests); `npm run e2e` exit 0 (570 of 570, 2208 s).
+
+- Date: 2026-12-11 (second entry)
+- Work: stage 2 of decision D84, on branch `claude/north-star-gaps`. Decisions D87 and D88.
+- What changed: (1) Firefox 159 and WebKit 27.2 run here (Playwright's builds, in a separate folder); `apps/studio/e2e/studio.e2e.ts` reads `PW_BROWSER`; `scripts/cross-browser.mjs` measures a built page in all three engines. Results and findings XB-01 (minor) and XB-02 (major, unconfirmed in Safari) in `redteam/reports/2026-12-11-cross-browser.md`. (2) The component sheet holds 28 parts (16 before) and 4 more states.
+- Evidence: `npm run check`: 382 unit tests pass. `npm run e2e` (2,217 seconds): 570 of 570 browser tests pass. Studio tests in Firefox: 164 of 165 (the 1: XB-01's harness side). In WebKit opened as a file: 154 of 165; served over http every test of two tabs passes (XB-02).
+- Limits: Playwright's WebKit is not Safari; nothing ran on a Mac, a phone, or Windows. The Fit check still reads pages in Chromium only.
+- Next: trial 005 (an independent helper builds from a fresh Vision) and the three red-team reviewers (D88); then the second Template, after the owner picks which kind of app.
+
+- Date: 2026-12-11
+- Work: the first stage of the plan of decision D84 (the gaps that Exhibit 1 found), on branch `claude/north-star-gaps`. Decisions D83 (the tool is given away free, with donations), D84, D85, and D86. No feature of `feature_list.json` was worked on, and no `"passes"` value changed.
+- What changed: (1) the Mockup's style sheet and the craft rules gain three modes of the person's computer: a contrast theme (forced colors), a request for more contrast, and print (`MODE_CSS`, `MODE_RULES`; 15 craft rules now). (2) `VISION.md` gains section 9, the component sheet: 16 parts that a site needs and the Mockup does not draw, each state of each, in token names (`packages/core/src/catalog/components.ts`). (3) The Fit check checks a part of Floor A7, a visible sign of the focus (35 requirements checked in part, 34 before). (4) Trial 004 (`plugin/fit/trials/004/`): the first run of the build command's steps in Claude Code, a bakery page; status 0. (5) The three brand pictures of the Studio were restored from the owner's package (checksums match `brand/README.md`).
+- Defects of the copied commit `4caadf3`, measured on a clean copy before any change: 3 of 18 trial tests failed (receipts not renewed after D81's reworded note; renewed, only those words changed), and all 117 visual tests failed (no stored picture in the repository). The stored pictures were drawn again from that clean copy on this machine's browser (162 of 162 passed there, `styles.json` unchanged) and this branch was compared with them. They are new references, not the owner's originals (D85).
+- Evidence: `npm run check`: type check, lint, boundary rule, and 382 unit tests pass. `npm run e2e` (2,157 seconds): 569 of 570 browser tests passed; the 1 failure was trial 003's file comparison, which section 9 changed; its exception was extended (D86) and `plugin/fit/e2e/trial.e2e.ts` then passed 18 of 18. Every visual test passed against the pictures of the untouched commit, so the page draws as before in the normal mode. Each new exception of the trial test was proved by a planted one-letter change that made it fail.
+- Limits, said plainly: the three red-team reviewers (hard rule 12) did not run; they need the owner's yes with a cost estimate (D55). Trial 004's builder is the session that wrote the A7 check, so the trial is not independent. Chromium only. The stored pictures are this machine's, not the owner's.
+- Next: the rest of D84's plan (an independent build trial by a helper, other browsers now that the hosts are allowed, the red-team review), and the owner's trial in the Studio.
+
 - Date: 2026-11-19
 - Feature worked on (ID): F041, Reverie joins the Studio as its guide (decision D82; SPEC.md section 2.32)
 - Result: built in the same working copy, on top of F040; not merged and not pushed. F041 keeps `passes: false` (see Evidence, last point).

@@ -142,6 +142,39 @@ const pad2 = (n: number): string => String(n).padStart(2, '0');
 // A small tile of film grain, drawn by the browser from an SVG noise filter. No image file is needed.
 const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
+/**
+ * The rules for three modes of the person's computer (added 2026-12-11 under decision D84): a contrast theme, a request
+ * for more contrast, and print. They sit at the end of the style sheet. Kept apart so that a stored build trial, which
+ * predates them, can name exactly what was added since (plugin/fit/e2e/trial.e2e.ts).
+ */
+export const MODE_CSS = `
+/* A contrast theme of the computer (Windows calls them contrast themes; CSS calls the state "forced colors") replaces every
+   color with a few system colors and drops every shadow. Edges that a shadow or a tint drew would vanish, so boxes, buttons,
+   and fields keep a real edge in the system's text color, and the ring around the control in use takes the system's mark color. */
+@media (forced-colors: active) {
+  .card, .btn, .service, .field input, .field textarea { border: 1px solid CanvasText; }
+  :focus-visible, .hero :focus-visible { outline: var(--focus-w) solid Highlight; }
+  mark, .marker { forced-color-adjust: auto; }
+}
+
+/* A person who asked the computer for more contrast gets text and edges at full strength: quiet text takes the reading
+   color, and faint lines become solid lines in that color. */
+@media (prefers-contrast: more) {
+  :root { --text-muted: var(--text); --border: var(--text); --card-border: var(--text); --border-strong: var(--text); }
+  .card { border-width: max(var(--card-border-w), 1px); border-style: solid; }
+}
+
+/* On paper or in a saved PDF: black text on white, no backgrounds, glows, or grain, no menu or floating buttons, the address
+   of each outside link written after it, and no box split across two sheets. */
+@media print {
+  body::before, body::after, .skip, .site-header nav, .nav-actions, .sticky-call, .ov-bar { display: none !important; }
+  body { background: #fff; color: #000; }
+  .card { box-shadow: none; border: 1px solid #000; backdrop-filter: none; -webkit-backdrop-filter: none; break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; color: #000; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; }
+}
+`;
+
 export const SMALL_BUSINESS_CSS = `
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -489,7 +522,7 @@ body[data-focus="fees"] .fees { margin-top: 0; }
   .actions .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
-`;
+${MODE_CSS}`;
 
 /**
  * The picture of each Overlay, open. Every word in a picture is fixed text of the Mockup, except the main button's label,

@@ -178,8 +178,10 @@ describe('section 7 after the M6 gate review (findings U8-04, U8-06 to U8-08, T8
   it('points to the section that lists what is left out, and states no owner decision that was already taken', () => {
     // The sentence stands only where an Overlay is on.
     const withOverlay = visionMd(setOverlay(withSetting('advise'), 'sticky-call', true));
-    expect(withOverlay).not.toContain('is not specified in this first part (section 7)');
-    expect(withOverlay).toContain('is not specified in this first part (section 8)');
+    // Since 2026-12-11 (decision D84) the sentence points to the component sheet, section 9, which now says how each Overlay behaves.
+    expect(withOverlay).not.toContain('is not specified in this first part');
+    expect(withOverlay).toContain('follows the matching part of the component sheet (section 9)');
+    expect(withOverlay.match(/^## 9\. Components and their states$/gm)).toHaveLength(1);
     expect(md).not.toMatch(/JSON-LD\)[^\n]*The owner decides\./);
   });
 });

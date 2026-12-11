@@ -93,7 +93,7 @@
       "notMeasured": 0,
       "items": [],
       "more": 0,
-      "note": "The business name, the headline, and the primary action, as the Mockup shows them, compared without regard to letter case or runs of white space, in each reading on its own. A text counts only where it is drawn at 6 pixels or more, not nearly transparent, in a color that is not transparent, and inside the window; a text under a clip-path or a mask is not measured.",
+      "note": "The business name, the headline, and the primary action, as the Mockup shows them, compared without regard to letter case or runs of white space, in each reading on its own. A text counts only where it is drawn at 6 pixels or more, not nearly transparent, in a color that is not transparent and not the very color of what lies behind it, and inside the window; a text under a clip-path or a mask is not measured.",
       "informationHead": "",
       "information": [],
       "informationMore": 0
