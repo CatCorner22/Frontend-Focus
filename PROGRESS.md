@@ -106,6 +106,13 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-11
+- Work: two proposed checks for the Fitter, the explorer and token reuse (decision D84); no feature number, because nothing joins the Fit check yet
+- Result: draft pull request for the owner's review; not merged.
+- What it does: `plugin/fit/src/explore.ts` presses Tab through a page, opens and closes up to five triggers, and submits each form empty and filled; `plugin/fit/src/token-reuse.ts` counts token and literal color, spacing, and type-size declarations. `plugin/README.md` explains both, their limits, and the proposal of one recorded Direction per build.
+- Tests: `plugin/fit/e2e/token-reuse.e2e.ts` (4 text tests) and `plugin/fit/e2e/explore.e2e.ts` (2 browser tests: a well-built page passes all 4 checks; a silent form fails the empty-submit check). A limit, said plainly: the tests were written after the programs, which were ported from the book's harness, not test-first.
+- Evidence: the 2 new test files pass 6 of 6. `npm run check` passes typecheck, lint, and the boundary rule; the unit run fails only `apps/studio/test/reverie.test.ts`, which already fails on `main` because `apps/studio/src/brand/cat-library.png` is not in the repository. The red-team reviewers and the reviewer subagent were not run (decision D55).
+
 - Date: 2026-11-19
 - Feature worked on (ID): F041, Reverie joins the Studio as its guide (decision D82; SPEC.md section 2.32)
 - Result: built in the same working copy, on top of F040; not merged and not pushed. F041 keeps `passes: false` (see Evidence, last point).
