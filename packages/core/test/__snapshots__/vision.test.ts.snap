@@ -565,6 +565,7 @@ Words that go to another page or place. Its words say where it goes.
 - Under the pointer: Underline at full strength (\`text-decoration-color: currentColor\`). Put the rule inside \`@media (hover: hover) and (pointer: fine)\`, with a transition of \`--dur-fast\` and \`--ease-out\` on the properties that change.
 - In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
 - The current page: In a menu, mark the link to the page that is open with \`aria-current="page"\` and the color \`--text\` plus a mark that is not color alone (a line under it or heavier letters).
+- Visited: Keep the color \`--accent-text\`: a page of a small business has few links, and a second link color adds noise. A long list of articles may draw visited links in \`--text-muted\`, if they keep 4.5 to 1 against their background.
 - Opens a new tab: Avoid it. Where it is needed, add \`rel="noopener noreferrer"\` and say “(opens in a new tab)” in its words or in a visually hidden text.
 - Keyboard: Enter follows it.
 - Floor requirements that it must meet (section 7): A4, A16, Q10, Q11, S7.
@@ -579,6 +580,9 @@ A box where a person types one line: a name, an e-mail address, a telephone numb
 - In use: On \`:focus-visible\`: outline \`--focus-w\` solid \`--focus\` with offset 0, plus a soft halo \`box-shadow: 0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent)\`.
 - Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in an error color that stands 3 to 1 from \`--surface\`, and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
 - Not available: Background \`--surface-2\`, text \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
+- Right answer: Show no mark while the person types. After the field is checked, a field that needed a check (an e-mail address, a code) may show a small tick in \`--accent-text\` with words such as “Looks right”; most fields show nothing.
+- Filled by the browser: Style \`:autofill\` (and \`:-webkit-autofill\`) so that the browser’s own yellow or blue does not replace \`--surface\`: an inset \`box-shadow: 0 0 0 100px var(--surface) inset\` and \`-webkit-text-fill-color: var(--text)\`.
+- Hint inside the box: A placeholder is an example (“e.g. 555 010 0199”), never the label, in \`--text-muted\` at 4.5 to 1 or better; it disappears as the person types, so nothing the person needs may stand only there.
 - Read only: Use \`readonly\`, not \`disabled\`, for a value that a person may read and copy but not change. Keep it in the keyboard order.
 - Keyboard: Tab reaches it. Typing fills it. The browser may fill it from saved details through \`autocomplete\`.
 - Floor requirements that it must meet (section 7): A3, A6, A16, A20, S10, S11.
@@ -727,6 +731,140 @@ Every screen that shows data has three more faces: while the data comes, when th
 - Saving: Show one of five states in words: not saved, saving, saved (with the time), could not save (with “Try again”), or changed elsewhere. Never say “Saved” before the server confirms it.
 - Keyboard: The keyboard stays where it was while the screen changes; the outcome is announced through the status container.
 - Floor requirements that it must meet (section 7): P2.
+
+### 9.17 List of mistakes in a form
+
+When a person sends a form with mistakes, one box at its top lists every mistake, each a link to its field.
+
+- Build it from: a \`<div role="alert">\` (or a region with a heading that receives the focus) holding a heading and a \`<ul>\` of \`<a href="#field-id">\` links.
+- At rest: Not shown until the form is sent with a mistake.
+- Shown: Box with an edge of \`--control-border-w\` solid in the error color that the text field uses, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
+- Fixed: When every mistake is fixed and the form is sent again, the box goes away; when only some are fixed, it lists the rest.
+- Keyboard: Tab moves through the links; Enter on a link moves to its field.
+- Floor requirements that it must meet (section 7): A3, A16, A19.
+
+### 9.18 Date or time
+
+A field for a date or a time, such as the morning of a pickup or the day of a booking.
+
+- Build it from: \`<label for>\` plus \`<input type="date">\` or \`<input type="time">\` with \`min\` and \`max\`; for a birth date, three plain number fields (day, month, year) in a \`<fieldset>\` with a \`<legend>\`.
+- At rest: As the text field. Write the expected form under the label in words (“For example 14 March”), because each browser draws its own picker and its own order of day and month. \`color-scheme\` on the root keeps the picker light or dark with the page.
+- Outside the allowed days: As the text field’s wrong answer, with words that name the allowed range (“Choose a day from Tuesday to Sunday”). Check the range again on the server.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: The browser’s own: the arrow keys change the part in use; typing fills it.
+- Floor requirements that it must meet (section 7): A3, A16, S11.
+
+### 9.19 Sending a file
+
+A field where a person picks a file from the device: a photo, a drawing, a document.
+
+- Build it from: \`<label for>\` plus \`<input type="file" accept="…">\`, styled through \`::file-selector-button\`.
+- At rest: The browser’s button styled as a second button (\`::file-selector-button\`: no fill, label \`--accent-text\`, edge \`--border-strong\`, corners \`--radius-control\`). Say under the label which kinds of file and what size are allowed.
+- File chosen: Show the file’s name and size in words, with a “Remove” button. A photo may show a small preview with \`alt\` of the file name.
+- Sending: A progress bar (see the progress part) with the share sent in words; keep the rest of the form usable.
+- Refused: As the text field’s wrong answer: say why (“The file is 12 MB; the limit is 10 MB”). Check the kind and size again on the server, because the page’s check can be bypassed.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Enter or Space opens the device’s file picker.
+- Floor requirements that it must meet (section 7): A3, A4, S11.
+
+### 9.20 Slider
+
+A control for a number in a range where the exact value matters less than the feel: a budget, a distance.
+
+- Build it from: \`<label for>\` plus \`<input type="range" min max step>\`, with an \`<output>\` that shows the value in words.
+- At rest: \`accent-color: var(--accent)\`; the track at least 4 px high in \`--border-strong\`; the thumb at least 24 by 24 px. The value stands in words beside it, never only in the thumb’s place.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Not available: Track and thumb in \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
+- Keyboard: The arrow keys move one step; Page Up and Page Down move ten; Home and End go to the ends. Offer a number field beside it where an exact value is needed.
+- Floor requirements that it must meet (section 7): A3, A6, A8, A9.
+
+### 9.21 Drop-down menu or pop-up box
+
+A short list of actions or links that opens from a button: an account menu, a “More” menu, a filter.
+
+- Build it from: a \`<button aria-expanded>\` that opens a \`popover\` element (\`popovertarget\`); for a list of site links, a plain list of links inside it.
+- At rest: Closed: the button shows a small arrow that points down, as a sign as well as its words.
+- Open: Box \`--card-bg\`, edge \`--border\`, shadow \`--card-shadow\`, corners \`--radius-surface\`, each row at least \`--target-min\` high, fading in over \`--dur-fast\`. It never runs past the edge of the screen; on a phone it may fill the width.
+- Row in use: The row under the keyboard or the pointer takes \`--surface-2\`.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Enter or Space opens it; Escape closes it and returns the focus to its button; Tab leaves it. A menu of actions (\`role="menu"\`) also moves with the arrow keys; a list of links does not need that.
+- Floor requirements that it must meet (section 7): A4, A8, A18, A19.
+
+### 9.22 Notice across the page
+
+A band across the top of the page for news that concerns every visitor: closed for a holiday, a changed address.
+
+- Build it from: a \`<section aria-label="Notice">\` before the header (an urgent one: \`role="alert"\`), with a Close button where it can be dismissed.
+- At rest: Band \`--accent-soft\` with text \`--text\`, a sign as well as color (a word such as “Notice:” in bold), inner space \`--space-3\` above and below, and the page width of \`--page-max\`.
+- Closed: Remember the choice for the visit (session storage) so that it does not return on every page; never hide news that the person needs to act on.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: The Close button closes it; the focus then moves to the start of the page’s content.
+- Floor requirements that it must meet (section 7): A1, A4, A16.
+
+### 9.23 Small label (badge, tag)
+
+A short word beside a thing that sorts or marks it: “New”, “Sold out”, “Vegan”.
+
+- Build it from: a \`<span>\` inside the thing it marks; a tag that filters is a button.
+- At rest: Text \`--text-xs\`, weight 600, \`--accent-text\` on \`--accent-soft\` (or \`--text\` on \`--surface-2\` for a neutral one), corners \`--radius-small\`, inner space \`--space-1\` by \`--space-2\`. The word carries the meaning; color only repeats it.
+- Picked (a tag that filters): Fill \`--accent\` with text \`--on-accent\` and \`aria-pressed="true"\` on its button.
+- Keyboard: A badge takes no focus; a filtering tag is a button.
+- Floor requirements that it must meet (section 7): A1, A16.
+
+### 9.24 Progress bar
+
+A bar that shows how far a task has come: a file being sent, a form of several steps.
+
+- Build it from: \`<progress max value>\` with a label; a level that is not a task (a rating, a share used) is \`<meter>\`.
+- At rest: Track \`--surface-2\`, fill \`--accent\`, height at least 8 px, corners \`--radius-small\`. The share stands in words beside it (“3 of 5”, “60 percent”).
+- Length unknown: A moving stripe that stops under \`prefers-reduced-motion: reduce\`, with the words “Working…”.
+- Done: Replace the bar with a message after an action (see that part) in words.
+- Keyboard: It takes no focus; screen readers read its value.
+- Floor requirements that it must meet (section 7): A6, A16.
+
+### 9.25 Page numbers
+
+Links that move through a long list one page at a time: older posts, more products.
+
+- Build it from: \`<nav aria-label="Pages">\` holding a list of links; the current page carries \`aria-current="page"\`.
+- At rest: Each number a link at least \`--target-min\` square, text \`--accent-text\`, corners \`--radius-control\`; “Previous” and “Next” in words at each end.
+- Current page: Fill \`--accent\` with text \`--on-accent\`, no link (or a link with \`aria-current="page"\`); the mark is fill and weight, not color alone.
+- No more pages: At the first or last page, leave the “Previous” or “Next” word out rather than draw a dead link.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Tab moves through the links; Enter follows one.
+- Floor requirements that it must meet (section 7): A4, A9, A16, Q10.
+
+### 9.26 Steps of a longer form
+
+A row that shows where a person stands in a form of several steps: details, delivery, payment, done.
+
+- Build it from: an \`<ol>\` of the steps, the current one with \`aria-current="step"\`; each step’s own page has a heading with “Step 2 of 4”.
+- At rest: Step names in \`--text-muted\`, \`--text-sm\`, with their numbers.
+- Current: Name in \`--text\`, weight 600, number in a circle filled with \`--accent\`.
+- Done: A tick as well as the number; a done step may be a link back to it, and going back never loses what was typed.
+- Keyboard: Steps that are links take the focus; the others do not.
+- Floor requirements that it must meet (section 7): A10, A16.
+
+### 9.27 Small picture sign (icon)
+
+A small drawn sign beside words, or alone on a button: a phone, a clock, a cross that closes.
+
+- Build it from: an inline \`<svg>\` with \`aria-hidden="true"\` beside visible words; alone on a button, the button carries \`aria-label\`.
+- At rest: Size 1em to 1.25em beside text, 20 to 24 px alone; \`fill\` or \`stroke\` \`currentColor\`, so that it follows the words and the forced-colors mode. One set of signs on the whole site, one line weight. Never a sign font that loads from another site.
+- Alone on a button: The button keeps a target of at least \`--target-min\`; a tooltip may repeat its name, but the name stands in \`aria-label\` all the same.
+- Keyboard: A sign takes no focus; its button does.
+- Floor requirements that it must meet (section 7): A2, A4, A6, S2.
+
+### 9.28 Video or sound
+
+A film or a recording on the page: a tour of the shop, a short talk.
+
+- Build it from: \`<video controls preload="metadata" width height>\` with a \`<track kind="captions">\`; sound: \`<audio controls>\` with a written transcript below.
+- At rest: The browser’s own controls; corners \`--radius-surface\`; a still picture (\`poster\`) of the stated size so that nothing jumps.
+- Playing: Never starts by itself with sound; a film that starts by itself is silent, shorter than 5 seconds or has a pause button, and does not start under \`prefers-reduced-motion: reduce\`.
+- Could not load: Say so in words, with a link to the file or the transcript.
+- Keyboard: The browser’s own controls: Space plays and pauses when they are in use.
+- Floor requirements that it must meet (section 7): P4, S2.
 "
 `;
 
@@ -1234,6 +1372,7 @@ Words that go to another page or place. Its words say where it goes.
 - Under the pointer: Underline at full strength (\`text-decoration-color: currentColor\`). Put the rule inside \`@media (hover: hover) and (pointer: fine)\`, with a transition of \`--dur-fast\` and \`--ease-out\` on the properties that change.
 - In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
 - The current page: In a menu, mark the link to the page that is open with \`aria-current="page"\` and the color \`--text\` plus a mark that is not color alone (a line under it or heavier letters).
+- Visited: Keep the color \`--accent-text\`: a page of a small business has few links, and a second link color adds noise. A long list of articles may draw visited links in \`--text-muted\`, if they keep 4.5 to 1 against their background.
 - Opens a new tab: Avoid it. Where it is needed, add \`rel="noopener noreferrer"\` and say “(opens in a new tab)” in its words or in a visually hidden text.
 - Keyboard: Enter follows it.
 - Floor requirements that it must meet (section 7): Q10, Q11, S7.
@@ -1248,6 +1387,9 @@ A box where a person types one line: a name, an e-mail address, a telephone numb
 - In use: On \`:focus-visible\`: outline \`--focus-w\` solid \`--focus\` with offset 0, plus a soft halo \`box-shadow: 0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent)\`.
 - Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in an error color that stands 3 to 1 from \`--surface\`, and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
 - Not available: Background \`--surface-2\`, text \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
+- Right answer: Show no mark while the person types. After the field is checked, a field that needed a check (an e-mail address, a code) may show a small tick in \`--accent-text\` with words such as “Looks right”; most fields show nothing.
+- Filled by the browser: Style \`:autofill\` (and \`:-webkit-autofill\`) so that the browser’s own yellow or blue does not replace \`--surface\`: an inset \`box-shadow: 0 0 0 100px var(--surface) inset\` and \`-webkit-text-fill-color: var(--text)\`.
+- Hint inside the box: A placeholder is an example (“e.g. 555 010 0199”), never the label, in \`--text-muted\` at 4.5 to 1 or better; it disappears as the person types, so nothing the person needs may stand only there.
 - Read only: Use \`readonly\`, not \`disabled\`, for a value that a person may read and copy but not change. Keep it in the keyboard order.
 - Keyboard: Tab reaches it. Typing fills it. The browser may fill it from saved details through \`autocomplete\`.
 - Floor requirements that it must meet (section 7): S10, S11.
@@ -1385,6 +1527,133 @@ Every screen that shows data has three more faces: while the data comes, when th
 - Saving: Show one of five states in words: not saved, saving, saved (with the time), could not save (with “Try again”), or changed elsewhere. Never say “Saved” before the server confirms it.
 - Keyboard: The keyboard stays where it was while the screen changes; the outcome is announced through the status container.
 - Floor requirements that it must meet (section 7): P2.
+
+### 9.17 List of mistakes in a form
+
+When a person sends a form with mistakes, one box at its top lists every mistake, each a link to its field.
+
+- Build it from: a \`<div role="alert">\` (or a region with a heading that receives the focus) holding a heading and a \`<ul>\` of \`<a href="#field-id">\` links.
+- At rest: Not shown until the form is sent with a mistake.
+- Shown: Box with an edge of \`--control-border-w\` solid in the error color that the text field uses, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
+- Fixed: When every mistake is fixed and the form is sent again, the box goes away; when only some are fixed, it lists the rest.
+- Keyboard: Tab moves through the links; Enter on a link moves to its field.
+
+### 9.18 Date or time
+
+A field for a date or a time, such as the morning of a pickup or the day of a booking.
+
+- Build it from: \`<label for>\` plus \`<input type="date">\` or \`<input type="time">\` with \`min\` and \`max\`; for a birth date, three plain number fields (day, month, year) in a \`<fieldset>\` with a \`<legend>\`.
+- At rest: As the text field. Write the expected form under the label in words (“For example 14 March”), because each browser draws its own picker and its own order of day and month. \`color-scheme\` on the root keeps the picker light or dark with the page.
+- Outside the allowed days: As the text field’s wrong answer, with words that name the allowed range (“Choose a day from Tuesday to Sunday”). Check the range again on the server.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: The browser’s own: the arrow keys change the part in use; typing fills it.
+- Floor requirements that it must meet (section 7): S11.
+
+### 9.19 Sending a file
+
+A field where a person picks a file from the device: a photo, a drawing, a document.
+
+- Build it from: \`<label for>\` plus \`<input type="file" accept="…">\`, styled through \`::file-selector-button\`.
+- At rest: The browser’s button styled as a second button (\`::file-selector-button\`: no fill, label \`--accent-text\`, edge \`--border-strong\`, corners \`--radius-control\`). Say under the label which kinds of file and what size are allowed.
+- File chosen: Show the file’s name and size in words, with a “Remove” button. A photo may show a small preview with \`alt\` of the file name.
+- Sending: A progress bar (see the progress part) with the share sent in words; keep the rest of the form usable.
+- Refused: As the text field’s wrong answer: say why (“The file is 12 MB; the limit is 10 MB”). Check the kind and size again on the server, because the page’s check can be bypassed.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Enter or Space opens the device’s file picker.
+- Floor requirements that it must meet (section 7): S11.
+
+### 9.20 Slider
+
+A control for a number in a range where the exact value matters less than the feel: a budget, a distance.
+
+- Build it from: \`<label for>\` plus \`<input type="range" min max step>\`, with an \`<output>\` that shows the value in words.
+- At rest: \`accent-color: var(--accent)\`; the track at least 4 px high in \`--border-strong\`; the thumb at least 24 by 24 px. The value stands in words beside it, never only in the thumb’s place.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Not available: Track and thumb in \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
+- Keyboard: The arrow keys move one step; Page Up and Page Down move ten; Home and End go to the ends. Offer a number field beside it where an exact value is needed.
+
+### 9.21 Drop-down menu or pop-up box
+
+A short list of actions or links that opens from a button: an account menu, a “More” menu, a filter.
+
+- Build it from: a \`<button aria-expanded>\` that opens a \`popover\` element (\`popovertarget\`); for a list of site links, a plain list of links inside it.
+- At rest: Closed: the button shows a small arrow that points down, as a sign as well as its words.
+- Open: Box \`--card-bg\`, edge \`--border\`, shadow \`--card-shadow\`, corners \`--radius-surface\`, each row at least \`--target-min\` high, fading in over \`--dur-fast\`. It never runs past the edge of the screen; on a phone it may fill the width.
+- Row in use: The row under the keyboard or the pointer takes \`--surface-2\`.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Enter or Space opens it; Escape closes it and returns the focus to its button; Tab leaves it. A menu of actions (\`role="menu"\`) also moves with the arrow keys; a list of links does not need that.
+
+### 9.22 Notice across the page
+
+A band across the top of the page for news that concerns every visitor: closed for a holiday, a changed address.
+
+- Build it from: a \`<section aria-label="Notice">\` before the header (an urgent one: \`role="alert"\`), with a Close button where it can be dismissed.
+- At rest: Band \`--accent-soft\` with text \`--text\`, a sign as well as color (a word such as “Notice:” in bold), inner space \`--space-3\` above and below, and the page width of \`--page-max\`.
+- Closed: Remember the choice for the visit (session storage) so that it does not return on every page; never hide news that the person needs to act on.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: The Close button closes it; the focus then moves to the start of the page’s content.
+
+### 9.23 Small label (badge, tag)
+
+A short word beside a thing that sorts or marks it: “New”, “Sold out”, “Vegan”.
+
+- Build it from: a \`<span>\` inside the thing it marks; a tag that filters is a button.
+- At rest: Text \`--text-xs\`, weight 600, \`--accent-text\` on \`--accent-soft\` (or \`--text\` on \`--surface-2\` for a neutral one), corners \`--radius-small\`, inner space \`--space-1\` by \`--space-2\`. The word carries the meaning; color only repeats it.
+- Picked (a tag that filters): Fill \`--accent\` with text \`--on-accent\` and \`aria-pressed="true"\` on its button.
+- Keyboard: A badge takes no focus; a filtering tag is a button.
+
+### 9.24 Progress bar
+
+A bar that shows how far a task has come: a file being sent, a form of several steps.
+
+- Build it from: \`<progress max value>\` with a label; a level that is not a task (a rating, a share used) is \`<meter>\`.
+- At rest: Track \`--surface-2\`, fill \`--accent\`, height at least 8 px, corners \`--radius-small\`. The share stands in words beside it (“3 of 5”, “60 percent”).
+- Length unknown: A moving stripe that stops under \`prefers-reduced-motion: reduce\`, with the words “Working…”.
+- Done: Replace the bar with a message after an action (see that part) in words.
+- Keyboard: It takes no focus; screen readers read its value.
+
+### 9.25 Page numbers
+
+Links that move through a long list one page at a time: older posts, more products.
+
+- Build it from: \`<nav aria-label="Pages">\` holding a list of links; the current page carries \`aria-current="page"\`.
+- At rest: Each number a link at least \`--target-min\` square, text \`--accent-text\`, corners \`--radius-control\`; “Previous” and “Next” in words at each end.
+- Current page: Fill \`--accent\` with text \`--on-accent\`, no link (or a link with \`aria-current="page"\`); the mark is fill and weight, not color alone.
+- No more pages: At the first or last page, leave the “Previous” or “Next” word out rather than draw a dead link.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Tab moves through the links; Enter follows one.
+- Floor requirements that it must meet (section 7): Q10.
+
+### 9.26 Steps of a longer form
+
+A row that shows where a person stands in a form of several steps: details, delivery, payment, done.
+
+- Build it from: an \`<ol>\` of the steps, the current one with \`aria-current="step"\`; each step’s own page has a heading with “Step 2 of 4”.
+- At rest: Step names in \`--text-muted\`, \`--text-sm\`, with their numbers.
+- Current: Name in \`--text\`, weight 600, number in a circle filled with \`--accent\`.
+- Done: A tick as well as the number; a done step may be a link back to it, and going back never loses what was typed.
+- Keyboard: Steps that are links take the focus; the others do not.
+
+### 9.27 Small picture sign (icon)
+
+A small drawn sign beside words, or alone on a button: a phone, a clock, a cross that closes.
+
+- Build it from: an inline \`<svg>\` with \`aria-hidden="true"\` beside visible words; alone on a button, the button carries \`aria-label\`.
+- At rest: Size 1em to 1.25em beside text, 20 to 24 px alone; \`fill\` or \`stroke\` \`currentColor\`, so that it follows the words and the forced-colors mode. One set of signs on the whole site, one line weight. Never a sign font that loads from another site.
+- Alone on a button: The button keeps a target of at least \`--target-min\`; a tooltip may repeat its name, but the name stands in \`aria-label\` all the same.
+- Keyboard: A sign takes no focus; its button does.
+- Floor requirements that it must meet (section 7): S2.
+
+### 9.28 Video or sound
+
+A film or a recording on the page: a tour of the shop, a short talk.
+
+- Build it from: \`<video controls preload="metadata" width height>\` with a \`<track kind="captions">\`; sound: \`<audio controls>\` with a written transcript below.
+- At rest: The browser’s own controls; corners \`--radius-surface\`; a still picture (\`poster\`) of the stated size so that nothing jumps.
+- Playing: Never starts by itself with sound; a film that starts by itself is silent, shorter than 5 seconds or has a pause button, and does not start under \`prefers-reduced-motion: reduce\`.
+- Could not load: Say so in words, with a link to the file or the transcript.
+- Keyboard: The browser’s own controls: Space plays and pauses when they are in use.
+- Floor requirements that it must meet (section 7): P4, S2.
 "
 `;
 
@@ -1893,6 +2162,7 @@ Words that go to another page or place. Its words say where it goes.
 - Under the pointer: Underline at full strength (\`text-decoration-color: currentColor\`). Put the rule inside \`@media (hover: hover) and (pointer: fine)\`, with a transition of \`--dur-fast\` and \`--ease-out\` on the properties that change.
 - In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
 - The current page: In a menu, mark the link to the page that is open with \`aria-current="page"\` and the color \`--text\` plus a mark that is not color alone (a line under it or heavier letters).
+- Visited: Keep the color \`--accent-text\`: a page of a small business has few links, and a second link color adds noise. A long list of articles may draw visited links in \`--text-muted\`, if they keep 4.5 to 1 against their background.
 - Opens a new tab: Avoid it. Where it is needed, add \`rel="noopener noreferrer"\` and say “(opens in a new tab)” in its words or in a visually hidden text.
 - Keyboard: Enter follows it.
 - Floor requirements that it must meet (section 7): Q10, Q11, S7.
@@ -1907,6 +2177,9 @@ A box where a person types one line: a name, an e-mail address, a telephone numb
 - In use: On \`:focus-visible\`: outline \`--focus-w\` solid \`--focus\` with offset 0, plus a soft halo \`box-shadow: 0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent)\`.
 - Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in an error color that stands 3 to 1 from \`--surface\`, and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
 - Not available: Background \`--surface-2\`, text \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
+- Right answer: Show no mark while the person types. After the field is checked, a field that needed a check (an e-mail address, a code) may show a small tick in \`--accent-text\` with words such as “Looks right”; most fields show nothing.
+- Filled by the browser: Style \`:autofill\` (and \`:-webkit-autofill\`) so that the browser’s own yellow or blue does not replace \`--surface\`: an inset \`box-shadow: 0 0 0 100px var(--surface) inset\` and \`-webkit-text-fill-color: var(--text)\`.
+- Hint inside the box: A placeholder is an example (“e.g. 555 010 0199”), never the label, in \`--text-muted\` at 4.5 to 1 or better; it disappears as the person types, so nothing the person needs may stand only there.
 - Read only: Use \`readonly\`, not \`disabled\`, for a value that a person may read and copy but not change. Keep it in the keyboard order.
 - Keyboard: Tab reaches it. Typing fills it. The browser may fill it from saved details through \`autocomplete\`.
 - Floor requirements that it must meet (section 7): S10, S11.
@@ -2044,6 +2317,133 @@ Every screen that shows data has three more faces: while the data comes, when th
 - Saving: Show one of five states in words: not saved, saving, saved (with the time), could not save (with “Try again”), or changed elsewhere. Never say “Saved” before the server confirms it.
 - Keyboard: The keyboard stays where it was while the screen changes; the outcome is announced through the status container.
 - Floor requirements that it must meet (section 7): P2.
+
+### 9.17 List of mistakes in a form
+
+When a person sends a form with mistakes, one box at its top lists every mistake, each a link to its field.
+
+- Build it from: a \`<div role="alert">\` (or a region with a heading that receives the focus) holding a heading and a \`<ul>\` of \`<a href="#field-id">\` links.
+- At rest: Not shown until the form is sent with a mistake.
+- Shown: Box with an edge of \`--control-border-w\` solid in the error color that the text field uses, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
+- Fixed: When every mistake is fixed and the form is sent again, the box goes away; when only some are fixed, it lists the rest.
+- Keyboard: Tab moves through the links; Enter on a link moves to its field.
+
+### 9.18 Date or time
+
+A field for a date or a time, such as the morning of a pickup or the day of a booking.
+
+- Build it from: \`<label for>\` plus \`<input type="date">\` or \`<input type="time">\` with \`min\` and \`max\`; for a birth date, three plain number fields (day, month, year) in a \`<fieldset>\` with a \`<legend>\`.
+- At rest: As the text field. Write the expected form under the label in words (“For example 14 March”), because each browser draws its own picker and its own order of day and month. \`color-scheme\` on the root keeps the picker light or dark with the page.
+- Outside the allowed days: As the text field’s wrong answer, with words that name the allowed range (“Choose a day from Tuesday to Sunday”). Check the range again on the server.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: The browser’s own: the arrow keys change the part in use; typing fills it.
+- Floor requirements that it must meet (section 7): S11.
+
+### 9.19 Sending a file
+
+A field where a person picks a file from the device: a photo, a drawing, a document.
+
+- Build it from: \`<label for>\` plus \`<input type="file" accept="…">\`, styled through \`::file-selector-button\`.
+- At rest: The browser’s button styled as a second button (\`::file-selector-button\`: no fill, label \`--accent-text\`, edge \`--border-strong\`, corners \`--radius-control\`). Say under the label which kinds of file and what size are allowed.
+- File chosen: Show the file’s name and size in words, with a “Remove” button. A photo may show a small preview with \`alt\` of the file name.
+- Sending: A progress bar (see the progress part) with the share sent in words; keep the rest of the form usable.
+- Refused: As the text field’s wrong answer: say why (“The file is 12 MB; the limit is 10 MB”). Check the kind and size again on the server, because the page’s check can be bypassed.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Enter or Space opens the device’s file picker.
+- Floor requirements that it must meet (section 7): S11.
+
+### 9.20 Slider
+
+A control for a number in a range where the exact value matters less than the feel: a budget, a distance.
+
+- Build it from: \`<label for>\` plus \`<input type="range" min max step>\`, with an \`<output>\` that shows the value in words.
+- At rest: \`accent-color: var(--accent)\`; the track at least 4 px high in \`--border-strong\`; the thumb at least 24 by 24 px. The value stands in words beside it, never only in the thumb’s place.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Not available: Track and thumb in \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
+- Keyboard: The arrow keys move one step; Page Up and Page Down move ten; Home and End go to the ends. Offer a number field beside it where an exact value is needed.
+
+### 9.21 Drop-down menu or pop-up box
+
+A short list of actions or links that opens from a button: an account menu, a “More” menu, a filter.
+
+- Build it from: a \`<button aria-expanded>\` that opens a \`popover\` element (\`popovertarget\`); for a list of site links, a plain list of links inside it.
+- At rest: Closed: the button shows a small arrow that points down, as a sign as well as its words.
+- Open: Box \`--card-bg\`, edge \`--border\`, shadow \`--card-shadow\`, corners \`--radius-surface\`, each row at least \`--target-min\` high, fading in over \`--dur-fast\`. It never runs past the edge of the screen; on a phone it may fill the width.
+- Row in use: The row under the keyboard or the pointer takes \`--surface-2\`.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Enter or Space opens it; Escape closes it and returns the focus to its button; Tab leaves it. A menu of actions (\`role="menu"\`) also moves with the arrow keys; a list of links does not need that.
+
+### 9.22 Notice across the page
+
+A band across the top of the page for news that concerns every visitor: closed for a holiday, a changed address.
+
+- Build it from: a \`<section aria-label="Notice">\` before the header (an urgent one: \`role="alert"\`), with a Close button where it can be dismissed.
+- At rest: Band \`--accent-soft\` with text \`--text\`, a sign as well as color (a word such as “Notice:” in bold), inner space \`--space-3\` above and below, and the page width of \`--page-max\`.
+- Closed: Remember the choice for the visit (session storage) so that it does not return on every page; never hide news that the person needs to act on.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: The Close button closes it; the focus then moves to the start of the page’s content.
+
+### 9.23 Small label (badge, tag)
+
+A short word beside a thing that sorts or marks it: “New”, “Sold out”, “Vegan”.
+
+- Build it from: a \`<span>\` inside the thing it marks; a tag that filters is a button.
+- At rest: Text \`--text-xs\`, weight 600, \`--accent-text\` on \`--accent-soft\` (or \`--text\` on \`--surface-2\` for a neutral one), corners \`--radius-small\`, inner space \`--space-1\` by \`--space-2\`. The word carries the meaning; color only repeats it.
+- Picked (a tag that filters): Fill \`--accent\` with text \`--on-accent\` and \`aria-pressed="true"\` on its button.
+- Keyboard: A badge takes no focus; a filtering tag is a button.
+
+### 9.24 Progress bar
+
+A bar that shows how far a task has come: a file being sent, a form of several steps.
+
+- Build it from: \`<progress max value>\` with a label; a level that is not a task (a rating, a share used) is \`<meter>\`.
+- At rest: Track \`--surface-2\`, fill \`--accent\`, height at least 8 px, corners \`--radius-small\`. The share stands in words beside it (“3 of 5”, “60 percent”).
+- Length unknown: A moving stripe that stops under \`prefers-reduced-motion: reduce\`, with the words “Working…”.
+- Done: Replace the bar with a message after an action (see that part) in words.
+- Keyboard: It takes no focus; screen readers read its value.
+
+### 9.25 Page numbers
+
+Links that move through a long list one page at a time: older posts, more products.
+
+- Build it from: \`<nav aria-label="Pages">\` holding a list of links; the current page carries \`aria-current="page"\`.
+- At rest: Each number a link at least \`--target-min\` square, text \`--accent-text\`, corners \`--radius-control\`; “Previous” and “Next” in words at each end.
+- Current page: Fill \`--accent\` with text \`--on-accent\`, no link (or a link with \`aria-current="page"\`); the mark is fill and weight, not color alone.
+- No more pages: At the first or last page, leave the “Previous” or “Next” word out rather than draw a dead link.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Tab moves through the links; Enter follows one.
+- Floor requirements that it must meet (section 7): Q10.
+
+### 9.26 Steps of a longer form
+
+A row that shows where a person stands in a form of several steps: details, delivery, payment, done.
+
+- Build it from: an \`<ol>\` of the steps, the current one with \`aria-current="step"\`; each step’s own page has a heading with “Step 2 of 4”.
+- At rest: Step names in \`--text-muted\`, \`--text-sm\`, with their numbers.
+- Current: Name in \`--text\`, weight 600, number in a circle filled with \`--accent\`.
+- Done: A tick as well as the number; a done step may be a link back to it, and going back never loses what was typed.
+- Keyboard: Steps that are links take the focus; the others do not.
+
+### 9.27 Small picture sign (icon)
+
+A small drawn sign beside words, or alone on a button: a phone, a clock, a cross that closes.
+
+- Build it from: an inline \`<svg>\` with \`aria-hidden="true"\` beside visible words; alone on a button, the button carries \`aria-label\`.
+- At rest: Size 1em to 1.25em beside text, 20 to 24 px alone; \`fill\` or \`stroke\` \`currentColor\`, so that it follows the words and the forced-colors mode. One set of signs on the whole site, one line weight. Never a sign font that loads from another site.
+- Alone on a button: The button keeps a target of at least \`--target-min\`; a tooltip may repeat its name, but the name stands in \`aria-label\` all the same.
+- Keyboard: A sign takes no focus; its button does.
+- Floor requirements that it must meet (section 7): S2.
+
+### 9.28 Video or sound
+
+A film or a recording on the page: a tour of the shop, a short talk.
+
+- Build it from: \`<video controls preload="metadata" width height>\` with a \`<track kind="captions">\`; sound: \`<audio controls>\` with a written transcript below.
+- At rest: The browser’s own controls; corners \`--radius-surface\`; a still picture (\`poster\`) of the stated size so that nothing jumps.
+- Playing: Never starts by itself with sound; a film that starts by itself is silent, shorter than 5 seconds or has a pause button, and does not start under \`prefers-reduced-motion: reduce\`.
+- Could not load: Say so in words, with a link to the file or the transcript.
+- Keyboard: The browser’s own controls: Space plays and pauses when they are in use.
+- Floor requirements that it must meet (section 7): P4, S2.
 "
 `;
 
@@ -3533,6 +3933,7 @@ Words that go to another page or place. Its words say where it goes.
 - Under the pointer: Underline at full strength (\`text-decoration-color: currentColor\`). Put the rule inside \`@media (hover: hover) and (pointer: fine)\`, with a transition of \`--dur-fast\` and \`--ease-out\` on the properties that change.
 - In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
 - The current page: In a menu, mark the link to the page that is open with \`aria-current="page"\` and the color \`--text\` plus a mark that is not color alone (a line under it or heavier letters).
+- Visited: Keep the color \`--accent-text\`: a page of a small business has few links, and a second link color adds noise. A long list of articles may draw visited links in \`--text-muted\`, if they keep 4.5 to 1 against their background.
 - Opens a new tab: Avoid it. Where it is needed, add \`rel="noopener noreferrer"\` and say “(opens in a new tab)” in its words or in a visually hidden text.
 - Keyboard: Enter follows it.
 - Floor requirements that it must meet (section 7): Q10, Q11, S7.
@@ -3547,6 +3948,9 @@ A box where a person types one line: a name, an e-mail address, a telephone numb
 - In use: On \`:focus-visible\`: outline \`--focus-w\` solid \`--focus\` with offset 0, plus a soft halo \`box-shadow: 0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent)\`.
 - Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in an error color that stands 3 to 1 from \`--surface\`, and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
 - Not available: Background \`--surface-2\`, text \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
+- Right answer: Show no mark while the person types. After the field is checked, a field that needed a check (an e-mail address, a code) may show a small tick in \`--accent-text\` with words such as “Looks right”; most fields show nothing.
+- Filled by the browser: Style \`:autofill\` (and \`:-webkit-autofill\`) so that the browser’s own yellow or blue does not replace \`--surface\`: an inset \`box-shadow: 0 0 0 100px var(--surface) inset\` and \`-webkit-text-fill-color: var(--text)\`.
+- Hint inside the box: A placeholder is an example (“e.g. 555 010 0199”), never the label, in \`--text-muted\` at 4.5 to 1 or better; it disappears as the person types, so nothing the person needs may stand only there.
 - Read only: Use \`readonly\`, not \`disabled\`, for a value that a person may read and copy but not change. Keep it in the keyboard order.
 - Keyboard: Tab reaches it. Typing fills it. The browser may fill it from saved details through \`autocomplete\`.
 - Floor requirements that it must meet (section 7): S10, S11.
@@ -3684,6 +4088,133 @@ Every screen that shows data has three more faces: while the data comes, when th
 - Saving: Show one of five states in words: not saved, saving, saved (with the time), could not save (with “Try again”), or changed elsewhere. Never say “Saved” before the server confirms it.
 - Keyboard: The keyboard stays where it was while the screen changes; the outcome is announced through the status container.
 - Floor requirements that it must meet (section 7): P2.
+
+### 9.17 List of mistakes in a form
+
+When a person sends a form with mistakes, one box at its top lists every mistake, each a link to its field.
+
+- Build it from: a \`<div role="alert">\` (or a region with a heading that receives the focus) holding a heading and a \`<ul>\` of \`<a href="#field-id">\` links.
+- At rest: Not shown until the form is sent with a mistake.
+- Shown: Box with an edge of \`--control-border-w\` solid in the error color that the text field uses, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
+- Fixed: When every mistake is fixed and the form is sent again, the box goes away; when only some are fixed, it lists the rest.
+- Keyboard: Tab moves through the links; Enter on a link moves to its field.
+
+### 9.18 Date or time
+
+A field for a date or a time, such as the morning of a pickup or the day of a booking.
+
+- Build it from: \`<label for>\` plus \`<input type="date">\` or \`<input type="time">\` with \`min\` and \`max\`; for a birth date, three plain number fields (day, month, year) in a \`<fieldset>\` with a \`<legend>\`.
+- At rest: As the text field. Write the expected form under the label in words (“For example 14 March”), because each browser draws its own picker and its own order of day and month. \`color-scheme\` on the root keeps the picker light or dark with the page.
+- Outside the allowed days: As the text field’s wrong answer, with words that name the allowed range (“Choose a day from Tuesday to Sunday”). Check the range again on the server.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: The browser’s own: the arrow keys change the part in use; typing fills it.
+- Floor requirements that it must meet (section 7): S11.
+
+### 9.19 Sending a file
+
+A field where a person picks a file from the device: a photo, a drawing, a document.
+
+- Build it from: \`<label for>\` plus \`<input type="file" accept="…">\`, styled through \`::file-selector-button\`.
+- At rest: The browser’s button styled as a second button (\`::file-selector-button\`: no fill, label \`--accent-text\`, edge \`--border-strong\`, corners \`--radius-control\`). Say under the label which kinds of file and what size are allowed.
+- File chosen: Show the file’s name and size in words, with a “Remove” button. A photo may show a small preview with \`alt\` of the file name.
+- Sending: A progress bar (see the progress part) with the share sent in words; keep the rest of the form usable.
+- Refused: As the text field’s wrong answer: say why (“The file is 12 MB; the limit is 10 MB”). Check the kind and size again on the server, because the page’s check can be bypassed.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Enter or Space opens the device’s file picker.
+- Floor requirements that it must meet (section 7): S11.
+
+### 9.20 Slider
+
+A control for a number in a range where the exact value matters less than the feel: a budget, a distance.
+
+- Build it from: \`<label for>\` plus \`<input type="range" min max step>\`, with an \`<output>\` that shows the value in words.
+- At rest: \`accent-color: var(--accent)\`; the track at least 4 px high in \`--border-strong\`; the thumb at least 24 by 24 px. The value stands in words beside it, never only in the thumb’s place.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Not available: Track and thumb in \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
+- Keyboard: The arrow keys move one step; Page Up and Page Down move ten; Home and End go to the ends. Offer a number field beside it where an exact value is needed.
+
+### 9.21 Drop-down menu or pop-up box
+
+A short list of actions or links that opens from a button: an account menu, a “More” menu, a filter.
+
+- Build it from: a \`<button aria-expanded>\` that opens a \`popover\` element (\`popovertarget\`); for a list of site links, a plain list of links inside it.
+- At rest: Closed: the button shows a small arrow that points down, as a sign as well as its words.
+- Open: Box \`--card-bg\`, edge \`--border\`, shadow \`--card-shadow\`, corners \`--radius-surface\`, each row at least \`--target-min\` high, fading in over \`--dur-fast\`. It never runs past the edge of the screen; on a phone it may fill the width.
+- Row in use: The row under the keyboard or the pointer takes \`--surface-2\`.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Enter or Space opens it; Escape closes it and returns the focus to its button; Tab leaves it. A menu of actions (\`role="menu"\`) also moves with the arrow keys; a list of links does not need that.
+
+### 9.22 Notice across the page
+
+A band across the top of the page for news that concerns every visitor: closed for a holiday, a changed address.
+
+- Build it from: a \`<section aria-label="Notice">\` before the header (an urgent one: \`role="alert"\`), with a Close button where it can be dismissed.
+- At rest: Band \`--accent-soft\` with text \`--text\`, a sign as well as color (a word such as “Notice:” in bold), inner space \`--space-3\` above and below, and the page width of \`--page-max\`.
+- Closed: Remember the choice for the visit (session storage) so that it does not return on every page; never hide news that the person needs to act on.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: The Close button closes it; the focus then moves to the start of the page’s content.
+
+### 9.23 Small label (badge, tag)
+
+A short word beside a thing that sorts or marks it: “New”, “Sold out”, “Vegan”.
+
+- Build it from: a \`<span>\` inside the thing it marks; a tag that filters is a button.
+- At rest: Text \`--text-xs\`, weight 600, \`--accent-text\` on \`--accent-soft\` (or \`--text\` on \`--surface-2\` for a neutral one), corners \`--radius-small\`, inner space \`--space-1\` by \`--space-2\`. The word carries the meaning; color only repeats it.
+- Picked (a tag that filters): Fill \`--accent\` with text \`--on-accent\` and \`aria-pressed="true"\` on its button.
+- Keyboard: A badge takes no focus; a filtering tag is a button.
+
+### 9.24 Progress bar
+
+A bar that shows how far a task has come: a file being sent, a form of several steps.
+
+- Build it from: \`<progress max value>\` with a label; a level that is not a task (a rating, a share used) is \`<meter>\`.
+- At rest: Track \`--surface-2\`, fill \`--accent\`, height at least 8 px, corners \`--radius-small\`. The share stands in words beside it (“3 of 5”, “60 percent”).
+- Length unknown: A moving stripe that stops under \`prefers-reduced-motion: reduce\`, with the words “Working…”.
+- Done: Replace the bar with a message after an action (see that part) in words.
+- Keyboard: It takes no focus; screen readers read its value.
+
+### 9.25 Page numbers
+
+Links that move through a long list one page at a time: older posts, more products.
+
+- Build it from: \`<nav aria-label="Pages">\` holding a list of links; the current page carries \`aria-current="page"\`.
+- At rest: Each number a link at least \`--target-min\` square, text \`--accent-text\`, corners \`--radius-control\`; “Previous” and “Next” in words at each end.
+- Current page: Fill \`--accent\` with text \`--on-accent\`, no link (or a link with \`aria-current="page"\`); the mark is fill and weight, not color alone.
+- No more pages: At the first or last page, leave the “Previous” or “Next” word out rather than draw a dead link.
+- In use from the keyboard: Draw \`:focus-visible\` with \`outline: var(--focus-w) solid var(--focus); outline-offset: 2px\` (on a text field: offset 0). Never remove the outline without a replacement, and never let a sticky part cover it.
+- Keyboard: Tab moves through the links; Enter follows one.
+- Floor requirements that it must meet (section 7): Q10.
+
+### 9.26 Steps of a longer form
+
+A row that shows where a person stands in a form of several steps: details, delivery, payment, done.
+
+- Build it from: an \`<ol>\` of the steps, the current one with \`aria-current="step"\`; each step’s own page has a heading with “Step 2 of 4”.
+- At rest: Step names in \`--text-muted\`, \`--text-sm\`, with their numbers.
+- Current: Name in \`--text\`, weight 600, number in a circle filled with \`--accent\`.
+- Done: A tick as well as the number; a done step may be a link back to it, and going back never loses what was typed.
+- Keyboard: Steps that are links take the focus; the others do not.
+
+### 9.27 Small picture sign (icon)
+
+A small drawn sign beside words, or alone on a button: a phone, a clock, a cross that closes.
+
+- Build it from: an inline \`<svg>\` with \`aria-hidden="true"\` beside visible words; alone on a button, the button carries \`aria-label\`.
+- At rest: Size 1em to 1.25em beside text, 20 to 24 px alone; \`fill\` or \`stroke\` \`currentColor\`, so that it follows the words and the forced-colors mode. One set of signs on the whole site, one line weight. Never a sign font that loads from another site.
+- Alone on a button: The button keeps a target of at least \`--target-min\`; a tooltip may repeat its name, but the name stands in \`aria-label\` all the same.
+- Keyboard: A sign takes no focus; its button does.
+- Floor requirements that it must meet (section 7): S2.
+
+### 9.28 Video or sound
+
+A film or a recording on the page: a tour of the shop, a short talk.
+
+- Build it from: \`<video controls preload="metadata" width height>\` with a \`<track kind="captions">\`; sound: \`<audio controls>\` with a written transcript below.
+- At rest: The browser’s own controls; corners \`--radius-surface\`; a still picture (\`poster\`) of the stated size so that nothing jumps.
+- Playing: Never starts by itself with sound; a film that starts by itself is silent, shorter than 5 seconds or has a pause button, and does not start under \`prefers-reduced-motion: reduce\`.
+- Could not load: Say so in words, with a link to the file or the transcript.
+- Keyboard: The browser’s own controls: Space plays and pauses when they are in use.
+- Floor requirements that it must meet (section 7): P4, S2.
 "
 `;
 

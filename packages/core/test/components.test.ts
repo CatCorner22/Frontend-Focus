@@ -10,8 +10,8 @@ const tokens = (p: DesignParams) => deriveTokens(p, 'advise').css;
 const ALL = new Set(FLOOR_RULES.map((rule) => rule.id));
 
 describe('The component sheet (decision D84): parts and states that the Mockup does not draw', () => {
-  it('holds sixteen complete records, each with a native element, states, keys, a source, a grade, and a date', () => {
-    expect(COMPONENTS.map((c) => c.id)).toEqual(['button', 'link', 'text-field', 'text-area', 'select', 'checkbox', 'radio-group', 'switch', 'dialog', 'disclosure', 'tabs', 'tooltip', 'status-message', 'table', 'card', 'page-states']);
+  it('holds twenty-eight complete records, each with a native element, states, keys, a source, a grade, and a date', () => {
+    expect(COMPONENTS.map((c) => c.id)).toEqual(['button', 'link', 'text-field', 'text-area', 'select', 'checkbox', 'radio-group', 'switch', 'dialog', 'disclosure', 'tabs', 'tooltip', 'status-message', 'table', 'card', 'page-states', 'error-summary', 'date-field', 'file-upload', 'slider', 'menu', 'alert-banner', 'badge', 'progress', 'pagination', 'steps', 'icon', 'media-player']);
     expect(new Set(COMPONENTS.map((c) => c.name)).size).toBe(COMPONENTS.length);
     for (const c of COMPONENTS) {
       expect(findComponent(c.id)).toBe(c);

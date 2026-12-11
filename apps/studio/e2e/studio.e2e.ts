@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { CITED_NAMES, CRAFT_RULES, DIRECTIONS, FONTS, LIST_LIMITS, OVERLAYS, RESEARCH_RULES, SAMPLE_CONTENT, STEPS, applyDirection, craftReport, createProject, deriveTokens, findSkin, VISION_FILES, pick, researchReport, setOverlay, setReason, skinParams, skinsOf, tradeWordsOutsideBrackets, tune, vaguePhrasesIn, writeVision, type Project } from '@refraction/core';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
+import { chromium, firefox, webkit, type Browser, type BrowserContext, type Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 const pageUrl = new URL('../dist/artifact/local-test.html', import.meta.url).href;
@@ -21,7 +21,10 @@ const LOCAL_BROWSER = process.env['PW_CHROMIUM'] ? { executablePath: process.env
 let browser: Browser;
 beforeAll(async () => {
   writeFileSync(fileURLToPath(blankUrl), '<!doctype html><title>Blank page for tests</title>');
-  browser = await chromium.launch(LOCAL_BROWSER);
+  // PW_BROWSER=firefox or webkit runs this file in another engine (decision D87); CI and the default stay on Chromium. Opened as a file,
+  // WebKit does not share storage between two tabs, so the tests of two tabs need the page served over http there.
+  const engine = process.env['PW_BROWSER'];
+  browser = engine === 'firefox' ? await firefox.launch() : engine === 'webkit' ? await webkit.launch() : await chromium.launch(LOCAL_BROWSER);
 });
 afterAll(async () => {
   await browser.close();

@@ -106,6 +106,13 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-11 (second entry)
+- Work: stage 2 of decision D84, on branch `claude/north-star-gaps`. Decisions D87 and D88.
+- What changed: (1) Firefox 159 and WebKit 27.2 run here (Playwright's builds, in a separate folder); `apps/studio/e2e/studio.e2e.ts` reads `PW_BROWSER`; `scripts/cross-browser.mjs` measures a built page in all three engines. Results and findings XB-01 (minor) and XB-02 (major, unconfirmed in Safari) in `redteam/reports/2026-12-11-cross-browser.md`. (2) The component sheet holds 28 parts (16 before) and 4 more states.
+- Evidence: `npm run check`: 382 unit tests pass. `npm run e2e` (2,217 seconds): 570 of 570 browser tests pass. Studio tests in Firefox: 164 of 165 (the 1: XB-01's harness side). In WebKit opened as a file: 154 of 165; served over http every test of two tabs passes (XB-02).
+- Limits: Playwright's WebKit is not Safari; nothing ran on a Mac, a phone, or Windows. The Fit check still reads pages in Chromium only.
+- Next: trial 005 (an independent helper builds from a fresh Vision) and the three red-team reviewers (D88); then the second Template, after the owner picks which kind of app.
+
 - Date: 2026-12-11
 - Work: the first stage of the plan of decision D84 (the gaps that Exhibit 1 found), on branch `claude/north-star-gaps`. Decisions D83 (the tool is given away free, with donations), D84, D85, and D86. No feature of `feature_list.json` was worked on, and no `"passes"` value changed.
 - What changed: (1) the Mockup's style sheet and the craft rules gain three modes of the person's computer: a contrast theme (forced colors), a request for more contrast, and print (`MODE_CSS`, `MODE_RULES`; 15 craft rules now). (2) `VISION.md` gains section 9, the component sheet: 16 parts that a site needs and the Mockup does not draw, each state of each, in token names (`packages/core/src/catalog/components.ts`). (3) The Fit check checks a part of Floor A7, a visible sign of the focus (35 requirements checked in part, 34 before). (4) Trial 004 (`plugin/fit/trials/004/`): the first run of the build command's steps in Claude Code, a bakery page; status 0. (5) The three brand pictures of the Studio were restored from the owner's package (checksums match `brand/README.md`).
