@@ -113,7 +113,7 @@ export const COMPONENTS: readonly ComponentRecord[] = [
       REST('Visible label above the field, never only a placeholder. Field: background `--surface`, edge `--control-border-w` solid `--border-strong`, corners `--radius-control`, height at least `--target-min`, typed text at least 16 px (`--text-base`) so that phones do not zoom. Help text under the label in `--text-muted`, tied with `aria-describedby`.'),
       HOVER('Edge `--text-muted`.'),
       { name: 'In use', instruction: () => 'On `:focus-visible`: outline `--focus-w` solid `--focus` with offset 0, plus a soft halo `box-shadow: 0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent)`.' },
-      { name: 'Wrong or missing answer', instruction: () => 'After the person leaves the field or sends the form, never while they type: `aria-invalid="true"`, edge in an error color that stands 3 to 1 from `--surface`, and a message in words under the field that says what is wrong and how to fix it, tied with `aria-describedby`. The message carries a mark (an icon or the word “Error”) as well as color.' },
+      { name: 'Wrong or missing answer', instruction: () => 'After the person leaves the field or sends the form, never while they type: `aria-invalid="true"`, edge in `--text`, 1 px wider than at rest (this design draws an error in the color of the text, never in color alone, as the `destructive` line of `theme.css` says), and a message in words under the field that says what is wrong and how to fix it, tied with `aria-describedby`. The message carries a mark (an icon or the word “Error”) as well as color.' },
       DISABLED('Background `--surface-2`, text `--text-muted`.'),
       { name: 'Right answer', instruction: () => 'Show no mark while the person types. After the field is checked, a field that needed a check (an e-mail address, a code) may show a small tick in `--accent-text` with words such as “Looks right”; most fields show nothing.' },
       { name: 'Filled by the browser', instruction: () => 'Style `:autofill` (and `:-webkit-autofill`) so that the browser’s own yellow or blue does not replace `--surface`: an inset `box-shadow: 0 0 0 100px var(--surface) inset` and `-webkit-text-fill-color: var(--text)`.' },
@@ -199,7 +199,7 @@ export const COMPONENTS: readonly ComponentRecord[] = [
   {
     id: 'dialog',
     name: 'Dialog box',
-    what: 'A box over the page that asks for an answer before the person goes on: “Cancel your visit?”. Use one only for a decision that cannot wait; an undo after the action is kinder than a question before it.',
+    what: 'A box over the page that asks for an answer before the person goes on: “Cancel your order?”. Use one only for a decision that cannot wait; an undo after the action is kinder than a question before it.',
     element: 'native `<dialog>` opened with `showModal()`, with a heading tied by `aria-labelledby`',
     states: [
       REST('Box: background `--card-bg`, corners `--radius-surface`, shadow `--card-shadow`, width up to about 32rem and the full width less `--space-4` on a phone. Behind it: the page darkened by `::backdrop`. The safe choice is the main button only when the action is safe; for a loss, the button that keeps things as they are comes first.'),
@@ -271,7 +271,7 @@ export const COMPONENTS: readonly ComponentRecord[] = [
     what: 'Rows and columns that people compare: prices, opening hours, a list of orders.',
     element: '`<table>` with `<caption>`, `<th scope="col">` and, where rows have names, `<th scope="row">`',
     states: [
-      REST('Header row in `--text` on `--surface-2`; lines `--border`; figures right-aligned with `font-variant-numeric: tabular-nums`; prices never break inside. On a narrow screen the table scrolls sideways inside its own box (`overflow-x: auto`, `tabindex="0"`, and a name), and the page itself never does.'),
+      REST('Header row in `--text` on `--surface-2`; lines `--border`; figures right-aligned, in the digit style that section 4 sets for prices; prices never break inside. On a narrow screen the table scrolls sideways inside its own box (`overflow-x: auto`, `tabindex="0"`, and a name), and the page itself never does.'),
       { name: 'Sorted', instruction: () => 'A column that the person sorted carries `aria-sort` and an arrow beside its heading.' },
       { name: 'Empty', instruction: () => 'One row that says in words why the table is empty and what to do next.' },
     ],
@@ -315,7 +315,7 @@ export const COMPONENTS: readonly ComponentRecord[] = [
     element: 'a `<div role="alert">` (or a region with a heading that receives the focus) holding a heading and a `<ul>` of `<a href="#field-id">` links',
     states: [
       REST('Not shown until the form is sent with a mistake.'),
-      { name: 'Shown', instruction: () => 'Box with an edge of `--control-border-w` solid in the error color that the text field uses, corners `--radius-surface`, inner space `--space-5`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.' },
+      { name: 'Shown', instruction: () => 'Box with an edge of `--control-border-w` solid `--text`, as the text field draws an error, corners `--radius-surface`, inner space `--space-5`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.' },
       { name: 'Fixed', instruction: () => 'When every mistake is fixed and the form is sent again, the box goes away; when only some are fixed, it lists the rest.' },
     ],
     keys: 'Tab moves through the links; Enter on a link moves to its field.',

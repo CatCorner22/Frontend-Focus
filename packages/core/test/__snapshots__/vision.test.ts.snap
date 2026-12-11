@@ -530,7 +530,7 @@ Limits on how fast the page appears and how steady it stays while it loads.
 
 ## 8. What this file leaves out
 
-- Structured data for the business (JSON-LD), because it needs a data script element that the rule “a page without script” and the strict content security policy of section 7 exclude. It stays out until a later version (decision D70); do not add it.
+- Structured data for the business (JSON-LD), because its facts must match the page’s visible text and no program checks that yet. It stays out until a later version (decision D70); do not add it.
 - A program that checks a whole Floor requirement. The Fit check measures requests to other sites, colors, typefaces, corner radii, contrast, the three required texts, and width, and it checks a part of some requirements of section 7; its receipt says which part, and what stays with a person.
 - A program that checks a built page against the component sheet of section 9. The sheet is an instruction; the Fit check reads none of it.
 - The owner’s real content: \`mockup.html\` shows a sample dental practice.
@@ -538,9 +538,11 @@ Limits on how fast the page appears and how steady it stays while it loads.
 
 ## 9. Components and their states
 
-\`mockup.html\` draws one home page. A built site also needs parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build every such part from this sheet, in every state that it lists, with the design values of \`tokens.css\`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).
+\`mockup.html\` draws one home page. A built site may also need parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build only the parts that the page uses; do not add a part because this sheet lists it. Build each part that the page uses from this sheet, in every state that it lists, with the design values of \`tokens.css\`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).
 
-Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; no outside source was read again, and no person has reviewed this sheet.
+Where \`mockup.html\` and this sheet differ (a table without a caption, the color of a Close button), take the look from \`mockup.html\` and the markup, states, and keys from this sheet. Parts that change while the page is open (a message under a field, the list of mistakes, a notice, a dialog box) need a script. The page may hold such scripts only written inside the page, each allowed by its hash in the policy of S5; it loads no script file, not even from its own site. A form must still send its answers when no script runs.
+
+Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; it was written from the assistant’s knowledge, without reading a source while writing, and no person has reviewed this sheet.
 
 ### 9.1 Button
 
@@ -578,7 +580,7 @@ A box where a person types one line: a name, an e-mail address, a telephone numb
 - At rest: Visible label above the field, never only a placeholder. Field: background \`--surface\`, edge \`--control-border-w\` solid \`--border-strong\`, corners \`--radius-control\`, height at least \`--target-min\`, typed text at least 16 px (\`--text-base\`) so that phones do not zoom. Help text under the label in \`--text-muted\`, tied with \`aria-describedby\`.
 - Under the pointer: Edge \`--text-muted\`. Put the rule inside \`@media (hover: hover) and (pointer: fine)\`, with a transition of \`--dur-fast\` and \`--ease-out\` on the properties that change.
 - In use: On \`:focus-visible\`: outline \`--focus-w\` solid \`--focus\` with offset 0, plus a soft halo \`box-shadow: 0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent)\`.
-- Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in an error color that stands 3 to 1 from \`--surface\`, and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
+- Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in \`--text\`, 1 px wider than at rest (this design draws an error in the color of the text, never in color alone, as the \`destructive\` line of \`theme.css\` says), and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
 - Not available: Background \`--surface-2\`, text \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
 - Right answer: Show no mark while the person types. After the field is checked, a field that needed a check (an e-mail address, a code) may show a small tick in \`--accent-text\` with words such as “Looks right”; most fields show nothing.
 - Filled by the browser: Style \`:autofill\` (and \`:-webkit-autofill\`) so that the browser’s own yellow or blue does not replace \`--surface\`: an inset \`box-shadow: 0 0 0 100px var(--surface) inset\` and \`-webkit-text-fill-color: var(--text)\`.
@@ -646,7 +648,7 @@ A setting that takes effect at once, without a Send button, like a light switch.
 
 ### 9.9 Dialog box
 
-A box over the page that asks for an answer before the person goes on: “Cancel your visit?”. Use one only for a decision that cannot wait; an undo after the action is kinder than a question before it.
+A box over the page that asks for an answer before the person goes on: “Cancel your order?”. Use one only for a decision that cannot wait; an undo after the action is kinder than a question before it.
 
 - Build it from: native \`<dialog>\` opened with \`showModal()\`, with a heading tied by \`aria-labelledby\`.
 - At rest: Box: background \`--card-bg\`, corners \`--radius-surface\`, shadow \`--card-shadow\`, width up to about 32rem and the full width less \`--space-4\` on a phone. Behind it: the page darkened by \`::backdrop\`. The safe choice is the main button only when the action is safe; for a loss, the button that keeps things as they are comes first.
@@ -703,7 +705,7 @@ A short message that confirms what happened: “Your request was sent.” It may
 Rows and columns that people compare: prices, opening hours, a list of orders.
 
 - Build it from: \`<table>\` with \`<caption>\`, \`<th scope="col">\` and, where rows have names, \`<th scope="row">\`.
-- At rest: Header row in \`--text\` on \`--surface-2\`; lines \`--border\`; figures right-aligned with \`font-variant-numeric: tabular-nums\`; prices never break inside. On a narrow screen the table scrolls sideways inside its own box (\`overflow-x: auto\`, \`tabindex="0"\`, and a name), and the page itself never does.
+- At rest: Header row in \`--text\` on \`--surface-2\`; lines \`--border\`; figures right-aligned, in the digit style that section 4 sets for prices; prices never break inside. On a narrow screen the table scrolls sideways inside its own box (\`overflow-x: auto\`, \`tabindex="0"\`, and a name), and the page itself never does.
 - Sorted: A column that the person sorted carries \`aria-sort\` and an arrow beside its heading.
 - Empty: One row that says in words why the table is empty and what to do next.
 - Keyboard: Tab reaches the scrolling box; the arrow keys scroll it.
@@ -738,7 +740,7 @@ When a person sends a form with mistakes, one box at its top lists every mistake
 
 - Build it from: a \`<div role="alert">\` (or a region with a heading that receives the focus) holding a heading and a \`<ul>\` of \`<a href="#field-id">\` links.
 - At rest: Not shown until the form is sent with a mistake.
-- Shown: Box with an edge of \`--control-border-w\` solid in the error color that the text field uses, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
+- Shown: Box with an edge of \`--control-border-w\` solid \`--text\`, as the text field draws an error, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
 - Fixed: When every mistake is fixed and the form is sent again, the box goes away; when only some are fixed, it lists the rest.
 - Keyboard: Tab moves through the links; Enter on a link moves to its field.
 - Floor requirements that it must meet (section 7): A3, A16, A19.
@@ -1338,7 +1340,7 @@ Limits on how fast the page appears and how steady it stays while it loads.
 
 ## 8. What this file leaves out
 
-- Structured data for the business (JSON-LD), because it needs a data script element that the rule “a page without script” and the strict content security policy of section 7 exclude. It stays out until a later version (decision D70); do not add it.
+- Structured data for the business (JSON-LD), because its facts must match the page’s visible text and no program checks that yet. It stays out until a later version (decision D70); do not add it.
 - A program that checks a whole Floor requirement. The Fit check measures requests to other sites, colors, typefaces, corner radii, contrast, the three required texts, and width, and it checks a part of some requirements of section 7; its receipt says which part, and what stays with a person.
 - A program that checks a built page against the component sheet of section 9. The sheet is an instruction; the Fit check reads none of it.
 - The owner’s real content: \`mockup.html\` shows a sample dental practice.
@@ -1346,9 +1348,11 @@ Limits on how fast the page appears and how steady it stays while it loads.
 
 ## 9. Components and their states
 
-\`mockup.html\` draws one home page. A built site also needs parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build every such part from this sheet, in every state that it lists, with the design values of \`tokens.css\`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).
+\`mockup.html\` draws one home page. A built site may also need parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build only the parts that the page uses; do not add a part because this sheet lists it. Build each part that the page uses from this sheet, in every state that it lists, with the design values of \`tokens.css\`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).
 
-Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; no outside source was read again, and no person has reviewed this sheet.
+Where \`mockup.html\` and this sheet differ (a table without a caption, the color of a Close button), take the look from \`mockup.html\` and the markup, states, and keys from this sheet. Parts that change while the page is open (a message under a field, the list of mistakes, a notice, a dialog box) need a script. The page may hold such scripts only written inside the page, each allowed by its hash in the policy of S5; it loads no script file, not even from its own site. A form must still send its answers when no script runs.
+
+Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; it was written from the assistant’s knowledge, without reading a source while writing, and no person has reviewed this sheet.
 
 ### 9.1 Button
 
@@ -1385,7 +1389,7 @@ A box where a person types one line: a name, an e-mail address, a telephone numb
 - At rest: Visible label above the field, never only a placeholder. Field: background \`--surface\`, edge \`--control-border-w\` solid \`--border-strong\`, corners \`--radius-control\`, height at least \`--target-min\`, typed text at least 16 px (\`--text-base\`) so that phones do not zoom. Help text under the label in \`--text-muted\`, tied with \`aria-describedby\`.
 - Under the pointer: Edge \`--text-muted\`. Put the rule inside \`@media (hover: hover) and (pointer: fine)\`, with a transition of \`--dur-fast\` and \`--ease-out\` on the properties that change.
 - In use: On \`:focus-visible\`: outline \`--focus-w\` solid \`--focus\` with offset 0, plus a soft halo \`box-shadow: 0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent)\`.
-- Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in an error color that stands 3 to 1 from \`--surface\`, and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
+- Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in \`--text\`, 1 px wider than at rest (this design draws an error in the color of the text, never in color alone, as the \`destructive\` line of \`theme.css\` says), and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
 - Not available: Background \`--surface-2\`, text \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
 - Right answer: Show no mark while the person types. After the field is checked, a field that needed a check (an e-mail address, a code) may show a small tick in \`--accent-text\` with words such as “Looks right”; most fields show nothing.
 - Filled by the browser: Style \`:autofill\` (and \`:-webkit-autofill\`) so that the browser’s own yellow or blue does not replace \`--surface\`: an inset \`box-shadow: 0 0 0 100px var(--surface) inset\` and \`-webkit-text-fill-color: var(--text)\`.
@@ -1449,7 +1453,7 @@ A setting that takes effect at once, without a Send button, like a light switch.
 
 ### 9.9 Dialog box
 
-A box over the page that asks for an answer before the person goes on: “Cancel your visit?”. Use one only for a decision that cannot wait; an undo after the action is kinder than a question before it.
+A box over the page that asks for an answer before the person goes on: “Cancel your order?”. Use one only for a decision that cannot wait; an undo after the action is kinder than a question before it.
 
 - Build it from: native \`<dialog>\` opened with \`showModal()\`, with a heading tied by \`aria-labelledby\`.
 - At rest: Box: background \`--card-bg\`, corners \`--radius-surface\`, shadow \`--card-shadow\`, width up to about 32rem and the full width less \`--space-4\` on a phone. Behind it: the page darkened by \`::backdrop\`. The safe choice is the main button only when the action is safe; for a loss, the button that keeps things as they are comes first.
@@ -1501,7 +1505,7 @@ A short message that confirms what happened: “Your request was sent.” It may
 Rows and columns that people compare: prices, opening hours, a list of orders.
 
 - Build it from: \`<table>\` with \`<caption>\`, \`<th scope="col">\` and, where rows have names, \`<th scope="row">\`.
-- At rest: Header row in \`--text\` on \`--surface-2\`; lines \`--border\`; figures right-aligned with \`font-variant-numeric: tabular-nums\`; prices never break inside. On a narrow screen the table scrolls sideways inside its own box (\`overflow-x: auto\`, \`tabindex="0"\`, and a name), and the page itself never does.
+- At rest: Header row in \`--text\` on \`--surface-2\`; lines \`--border\`; figures right-aligned, in the digit style that section 4 sets for prices; prices never break inside. On a narrow screen the table scrolls sideways inside its own box (\`overflow-x: auto\`, \`tabindex="0"\`, and a name), and the page itself never does.
 - Sorted: A column that the person sorted carries \`aria-sort\` and an arrow beside its heading.
 - Empty: One row that says in words why the table is empty and what to do next.
 - Keyboard: Tab reaches the scrolling box; the arrow keys scroll it.
@@ -1534,7 +1538,7 @@ When a person sends a form with mistakes, one box at its top lists every mistake
 
 - Build it from: a \`<div role="alert">\` (or a region with a heading that receives the focus) holding a heading and a \`<ul>\` of \`<a href="#field-id">\` links.
 - At rest: Not shown until the form is sent with a mistake.
-- Shown: Box with an edge of \`--control-border-w\` solid in the error color that the text field uses, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
+- Shown: Box with an edge of \`--control-border-w\` solid \`--text\`, as the text field draws an error, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
 - Fixed: When every mistake is fixed and the form is sent again, the box goes away; when only some are fixed, it lists the rest.
 - Keyboard: Tab moves through the links; Enter on a link moves to its field.
 
@@ -2128,7 +2132,7 @@ Limits on how fast the page appears and how steady it stays while it loads.
 
 ## 8. What this file leaves out
 
-- Structured data for the business (JSON-LD), because it needs a data script element that the rule “a page without script” and the strict content security policy of section 7 exclude. It stays out until a later version (decision D70); do not add it.
+- Structured data for the business (JSON-LD), because its facts must match the page’s visible text and no program checks that yet. It stays out until a later version (decision D70); do not add it.
 - A program that checks a whole Floor requirement. The Fit check measures requests to other sites, colors, typefaces, corner radii, contrast, the three required texts, and width, and it checks a part of some requirements of section 7; its receipt says which part, and what stays with a person.
 - A program that checks a built page against the component sheet of section 9. The sheet is an instruction; the Fit check reads none of it.
 - The owner’s real content: \`mockup.html\` shows a sample dental practice.
@@ -2136,9 +2140,11 @@ Limits on how fast the page appears and how steady it stays while it loads.
 
 ## 9. Components and their states
 
-\`mockup.html\` draws one home page. A built site also needs parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build every such part from this sheet, in every state that it lists, with the design values of \`tokens.css\`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).
+\`mockup.html\` draws one home page. A built site may also need parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build only the parts that the page uses; do not add a part because this sheet lists it. Build each part that the page uses from this sheet, in every state that it lists, with the design values of \`tokens.css\`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).
 
-Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; no outside source was read again, and no person has reviewed this sheet.
+Where \`mockup.html\` and this sheet differ (a table without a caption, the color of a Close button), take the look from \`mockup.html\` and the markup, states, and keys from this sheet. Parts that change while the page is open (a message under a field, the list of mistakes, a notice, a dialog box) need a script. The page may hold such scripts only written inside the page, each allowed by its hash in the policy of S5; it loads no script file, not even from its own site. A form must still send its answers when no script runs.
+
+Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; it was written from the assistant’s knowledge, without reading a source while writing, and no person has reviewed this sheet.
 
 ### 9.1 Button
 
@@ -2175,7 +2181,7 @@ A box where a person types one line: a name, an e-mail address, a telephone numb
 - At rest: Visible label above the field, never only a placeholder. Field: background \`--surface\`, edge \`--control-border-w\` solid \`--border-strong\`, corners \`--radius-control\`, height at least \`--target-min\`, typed text at least 16 px (\`--text-base\`) so that phones do not zoom. Help text under the label in \`--text-muted\`, tied with \`aria-describedby\`.
 - Under the pointer: Edge \`--text-muted\`. Put the rule inside \`@media (hover: hover) and (pointer: fine)\`, with a transition of \`--dur-fast\` and \`--ease-out\` on the properties that change.
 - In use: On \`:focus-visible\`: outline \`--focus-w\` solid \`--focus\` with offset 0, plus a soft halo \`box-shadow: 0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent)\`.
-- Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in an error color that stands 3 to 1 from \`--surface\`, and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
+- Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in \`--text\`, 1 px wider than at rest (this design draws an error in the color of the text, never in color alone, as the \`destructive\` line of \`theme.css\` says), and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
 - Not available: Background \`--surface-2\`, text \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
 - Right answer: Show no mark while the person types. After the field is checked, a field that needed a check (an e-mail address, a code) may show a small tick in \`--accent-text\` with words such as “Looks right”; most fields show nothing.
 - Filled by the browser: Style \`:autofill\` (and \`:-webkit-autofill\`) so that the browser’s own yellow or blue does not replace \`--surface\`: an inset \`box-shadow: 0 0 0 100px var(--surface) inset\` and \`-webkit-text-fill-color: var(--text)\`.
@@ -2239,7 +2245,7 @@ A setting that takes effect at once, without a Send button, like a light switch.
 
 ### 9.9 Dialog box
 
-A box over the page that asks for an answer before the person goes on: “Cancel your visit?”. Use one only for a decision that cannot wait; an undo after the action is kinder than a question before it.
+A box over the page that asks for an answer before the person goes on: “Cancel your order?”. Use one only for a decision that cannot wait; an undo after the action is kinder than a question before it.
 
 - Build it from: native \`<dialog>\` opened with \`showModal()\`, with a heading tied by \`aria-labelledby\`.
 - At rest: Box: background \`--card-bg\`, corners \`--radius-surface\`, shadow \`--card-shadow\`, width up to about 32rem and the full width less \`--space-4\` on a phone. Behind it: the page darkened by \`::backdrop\`. The safe choice is the main button only when the action is safe; for a loss, the button that keeps things as they are comes first.
@@ -2291,7 +2297,7 @@ A short message that confirms what happened: “Your request was sent.” It may
 Rows and columns that people compare: prices, opening hours, a list of orders.
 
 - Build it from: \`<table>\` with \`<caption>\`, \`<th scope="col">\` and, where rows have names, \`<th scope="row">\`.
-- At rest: Header row in \`--text\` on \`--surface-2\`; lines \`--border\`; figures right-aligned with \`font-variant-numeric: tabular-nums\`; prices never break inside. On a narrow screen the table scrolls sideways inside its own box (\`overflow-x: auto\`, \`tabindex="0"\`, and a name), and the page itself never does.
+- At rest: Header row in \`--text\` on \`--surface-2\`; lines \`--border\`; figures right-aligned, in the digit style that section 4 sets for prices; prices never break inside. On a narrow screen the table scrolls sideways inside its own box (\`overflow-x: auto\`, \`tabindex="0"\`, and a name), and the page itself never does.
 - Sorted: A column that the person sorted carries \`aria-sort\` and an arrow beside its heading.
 - Empty: One row that says in words why the table is empty and what to do next.
 - Keyboard: Tab reaches the scrolling box; the arrow keys scroll it.
@@ -2324,7 +2330,7 @@ When a person sends a form with mistakes, one box at its top lists every mistake
 
 - Build it from: a \`<div role="alert">\` (or a region with a heading that receives the focus) holding a heading and a \`<ul>\` of \`<a href="#field-id">\` links.
 - At rest: Not shown until the form is sent with a mistake.
-- Shown: Box with an edge of \`--control-border-w\` solid in the error color that the text field uses, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
+- Shown: Box with an edge of \`--control-border-w\` solid \`--text\`, as the text field draws an error, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
 - Fixed: When every mistake is fixed and the form is sent again, the box goes away; when only some are fixed, it lists the rest.
 - Keyboard: Tab moves through the links; Enter on a link moves to its field.
 
@@ -3899,7 +3905,7 @@ Limits on how fast the page appears and how steady it stays while it loads.
 
 ## 8. What this file leaves out
 
-- Structured data for the business (JSON-LD), because it needs a data script element that the rule “a page without script” and the strict content security policy of section 7 exclude. It stays out until a later version (decision D70); do not add it.
+- Structured data for the business (JSON-LD), because its facts must match the page’s visible text and no program checks that yet. It stays out until a later version (decision D70); do not add it.
 - A program that checks a whole Floor requirement. The Fit check measures requests to other sites, colors, typefaces, corner radii, contrast, the three required texts, and width, and it checks a part of some requirements of section 7; its receipt says which part, and what stays with a person.
 - A program that checks a built page against the component sheet of section 9. The sheet is an instruction; the Fit check reads none of it.
 - The owner’s real content: \`mockup.html\` shows a sample dental practice.
@@ -3907,9 +3913,11 @@ Limits on how fast the page appears and how steady it stays while it loads.
 
 ## 9. Components and their states
 
-\`mockup.html\` draws one home page. A built site also needs parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build every such part from this sheet, in every state that it lists, with the design values of \`tokens.css\`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).
+\`mockup.html\` draws one home page. A built site may also need parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build only the parts that the page uses; do not add a part because this sheet lists it. Build each part that the page uses from this sheet, in every state that it lists, with the design values of \`tokens.css\`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).
 
-Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; no outside source was read again, and no person has reviewed this sheet.
+Where \`mockup.html\` and this sheet differ (a table without a caption, the color of a Close button), take the look from \`mockup.html\` and the markup, states, and keys from this sheet. Parts that change while the page is open (a message under a field, the list of mistakes, a notice, a dialog box) need a script. The page may hold such scripts only written inside the page, each allowed by its hash in the policy of S5; it loads no script file, not even from its own site. A form must still send its answers when no script runs.
+
+Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; it was written from the assistant’s knowledge, without reading a source while writing, and no person has reviewed this sheet.
 
 ### 9.1 Button
 
@@ -3946,7 +3954,7 @@ A box where a person types one line: a name, an e-mail address, a telephone numb
 - At rest: Visible label above the field, never only a placeholder. Field: background \`--surface\`, edge \`--control-border-w\` solid \`--border-strong\`, corners \`--radius-control\`, height at least \`--target-min\`, typed text at least 16 px (\`--text-base\`) so that phones do not zoom. Help text under the label in \`--text-muted\`, tied with \`aria-describedby\`.
 - Under the pointer: Edge \`--text-muted\`. Put the rule inside \`@media (hover: hover) and (pointer: fine)\`, with a transition of \`--dur-fast\` and \`--ease-out\` on the properties that change.
 - In use: On \`:focus-visible\`: outline \`--focus-w\` solid \`--focus\` with offset 0, plus a soft halo \`box-shadow: 0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent)\`.
-- Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in an error color that stands 3 to 1 from \`--surface\`, and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
+- Wrong or missing answer: After the person leaves the field or sends the form, never while they type: \`aria-invalid="true"\`, edge in \`--text\`, 1 px wider than at rest (this design draws an error in the color of the text, never in color alone, as the \`destructive\` line of \`theme.css\` says), and a message in words under the field that says what is wrong and how to fix it, tied with \`aria-describedby\`. The message carries a mark (an icon or the word “Error”) as well as color.
 - Not available: Background \`--surface-2\`, text \`--text-muted\`. Say in text near it why it is not available and what makes it available. Prefer \`aria-disabled="true"\` over the \`disabled\` attribute where a person must still reach it with the keyboard to learn why. Never rely on lower opacity alone: keep its words at 4.5 to 1 or better against \`--bg\`.
 - Right answer: Show no mark while the person types. After the field is checked, a field that needed a check (an e-mail address, a code) may show a small tick in \`--accent-text\` with words such as “Looks right”; most fields show nothing.
 - Filled by the browser: Style \`:autofill\` (and \`:-webkit-autofill\`) so that the browser’s own yellow or blue does not replace \`--surface\`: an inset \`box-shadow: 0 0 0 100px var(--surface) inset\` and \`-webkit-text-fill-color: var(--text)\`.
@@ -4010,7 +4018,7 @@ A setting that takes effect at once, without a Send button, like a light switch.
 
 ### 9.9 Dialog box
 
-A box over the page that asks for an answer before the person goes on: “Cancel your visit?”. Use one only for a decision that cannot wait; an undo after the action is kinder than a question before it.
+A box over the page that asks for an answer before the person goes on: “Cancel your order?”. Use one only for a decision that cannot wait; an undo after the action is kinder than a question before it.
 
 - Build it from: native \`<dialog>\` opened with \`showModal()\`, with a heading tied by \`aria-labelledby\`.
 - At rest: Box: background \`--card-bg\`, corners \`--radius-surface\`, shadow \`--card-shadow\`, width up to about 32rem and the full width less \`--space-4\` on a phone. Behind it: the page darkened by \`::backdrop\`. The safe choice is the main button only when the action is safe; for a loss, the button that keeps things as they are comes first.
@@ -4062,7 +4070,7 @@ A short message that confirms what happened: “Your request was sent.” It may
 Rows and columns that people compare: prices, opening hours, a list of orders.
 
 - Build it from: \`<table>\` with \`<caption>\`, \`<th scope="col">\` and, where rows have names, \`<th scope="row">\`.
-- At rest: Header row in \`--text\` on \`--surface-2\`; lines \`--border\`; figures right-aligned with \`font-variant-numeric: tabular-nums\`; prices never break inside. On a narrow screen the table scrolls sideways inside its own box (\`overflow-x: auto\`, \`tabindex="0"\`, and a name), and the page itself never does.
+- At rest: Header row in \`--text\` on \`--surface-2\`; lines \`--border\`; figures right-aligned, in the digit style that section 4 sets for prices; prices never break inside. On a narrow screen the table scrolls sideways inside its own box (\`overflow-x: auto\`, \`tabindex="0"\`, and a name), and the page itself never does.
 - Sorted: A column that the person sorted carries \`aria-sort\` and an arrow beside its heading.
 - Empty: One row that says in words why the table is empty and what to do next.
 - Keyboard: Tab reaches the scrolling box; the arrow keys scroll it.
@@ -4095,7 +4103,7 @@ When a person sends a form with mistakes, one box at its top lists every mistake
 
 - Build it from: a \`<div role="alert">\` (or a region with a heading that receives the focus) holding a heading and a \`<ul>\` of \`<a href="#field-id">\` links.
 - At rest: Not shown until the form is sent with a mistake.
-- Shown: Box with an edge of \`--control-border-w\` solid in the error color that the text field uses, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
+- Shown: Box with an edge of \`--control-border-w\` solid \`--text\`, as the text field draws an error, corners \`--radius-surface\`, inner space \`--space-5\`. Heading in words (“2 things to fix”), then one link per mistake with the same words as the message under the field. Move the focus to the box’s heading; do not move it anywhere else.
 - Fixed: When every mistake is fixed and the form is sent again, the box goes away; when only some are fixed, it lists the rest.
 - Keyboard: Tab moves through the links; Enter on a link moves to its field.
 

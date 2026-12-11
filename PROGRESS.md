@@ -106,6 +106,13 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-11 (third entry)
+- Work: trial 005 (the first independent build) and the fixes that it and the first-time user's review found. Decision D89.
+- Trial 005: a helper that never saw the Fit check built the bakery page from the Vision as a site folder. As delivered: status 1, 11 deviations, because the Fit check stops requests for the page's own files (finding TR5-01, open). As one file (`bundle.py`, four listed changes), with page scripts run: status 0, no deviation. Record: `plugin/fit/trials/005/RECORD.md`.
+- Fixed in the Vision text: build only the parts the page uses; script rule stated; error state names `--text`; table digits follow section 4; which source wins where `mockup.html` and the sheet differ; JSON-LD line drops a false reason (measured); Basis line; dental example. Fixed in the Studio: the Summary names section 9. Trial 004's record says its Vision is older.
+- Reviewers: the first-time user's review finished (14 findings, `redteam/reports/2026-12-11-first-time-user.md`). The security attacker and the drift auditor stopped early: the account's usage limit ended their runs before they wrote reports. They have not reviewed this work; hard rule 12 is not met for this unit until they run.
+- Checks: `npm run check` exit 0 (382 unit tests); `npm run e2e` exit 0 (570 of 570, 2208 s).
+
 - Date: 2026-12-11 (second entry)
 - Work: stage 2 of decision D84, on branch `claude/north-star-gaps`. Decisions D87 and D88.
 - What changed: (1) Firefox 159 and WebKit 27.2 run here (Playwright's builds, in a separate folder); `apps/studio/e2e/studio.e2e.ts` reads `PW_BROWSER`; `scripts/cross-browser.mjs` measures a built page in all three engines. Results and findings XB-01 (minor) and XB-02 (major, unconfirmed in Safari) in `redteam/reports/2026-12-11-cross-browser.md`. (2) The component sheet holds 28 parts (16 before) and 4 more states.

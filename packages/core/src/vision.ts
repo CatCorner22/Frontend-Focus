@@ -391,7 +391,7 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   out.push(...floorsPart(project));
 
   out.push('## 8. What this file leaves out', '');
-  out.push('- Structured data for the business (JSON-LD), because it needs a data script element that the rule “a page without script” and the strict content security policy of section 7 exclude. It stays out until a later version (decision D70); do not add it.');
+  out.push('- Structured data for the business (JSON-LD), because its facts must match the page’s visible text and no program checks that yet. It stays out until a later version (decision D70); do not add it.');
   out.push('- A program that checks a whole Floor requirement. The Fit check measures requests to other sites, colors, typefaces, corner radii, contrast, the three required texts, and width, and it checks a part of some requirements of section 7; its receipt says which part, and what stays with a person.');
   out.push('- A program that checks a built page against the component sheet of section 9. The sheet is an instruction; the Fit check reads none of it.');
   if (sample) out.push('- The owner’s real content: `mockup.html` shows a sample dental practice.');
@@ -401,8 +401,9 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   // Section 9 stands after section 8 so that no earlier section changes its number (decision D84).
   const written = new Set(FLOORS.flatMap((floor) => (floor.id === 'people' && project.a11y !== 'enforce' ? [] : floorRules(floor.id).map((rule) => rule.id))));
   out.push('## 9. Components and their states', '');
-  out.push('`mockup.html` draws one home page. A built site also needs parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build every such part from this sheet, in every state that it lists, with the design values of `tokens.css`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).', '');
-  out.push('Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; no outside source was read again, and no person has reviewed this sheet.', '');
+  out.push('`mockup.html` draws one home page. A built site may also need parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build only the parts that the page uses; do not add a part because this sheet lists it. Build each part that the page uses from this sheet, in every state that it lists, with the design values of `tokens.css`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).', '');
+  out.push('Where `mockup.html` and this sheet differ (a table without a caption, the color of a Close button), take the look from `mockup.html` and the markup, states, and keys from this sheet. Parts that change while the page is open (a message under a field, the list of mistakes, a notice, a dialog box) need a script. The page may hold such scripts only written inside the page, each allowed by its hash in the policy of S5; it loads no script file, not even from its own site. A form must still send its answers when no script runs.', '');
+  out.push('Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; it was written from the assistant’s knowledge, without reading a source while writing, and no person has reviewed this sheet.', '');
   out.push(...componentLines(project.params, derived.css, written));
   return out.join('\n');
 }
