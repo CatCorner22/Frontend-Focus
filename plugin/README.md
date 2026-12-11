@@ -49,11 +49,12 @@ The receipt keeps three things apart: what the program measured, what the model 
 
 ## Running the program without Claude Code
 
-`node fit/src/cli.ts [--run-scripts] [--round <0 to 3>] [--judged <file>] <build.html> <folder of the Vision> <result folder>`
+`node fit/src/cli.ts [--run-scripts] [--with-folder] [--round <0 to 3>] [--judged <file>] <build.html> <folder of the Vision> <result folder>`
 
 | Option | What it does |
 |---|---|
 | `--run-scripts` | The page's own scripts run, as in a visitor's browser, and the program reads the page from a place that those scripts cannot reach. Without the option no script of the page runs: the program reads the page as its markup stands, so a page that draws its text or its style with a script reads as empty until you pass the option |
+| `--with-folder` | For a site that is a folder: the page beside its style sheets, fonts, and pictures. The program reads every file below the page's folder before the browser starts and serves those files, and only those, at the site's own address; every other request is still stopped. It follows no link in the folder, skips folders whose names begin with a dot and `node_modules`, and refuses a folder of more than 2,000 files or 200 MB. The receipt names how many files it served and one fingerprint of them. Without the option the program serves the page alone, so a page that keeps its style in another file is measured unstyled (decision D90) |
 | `--round <n>` | The round of repair after which this check runs: 0 for a first check (the default), 1 to 3 after a repair. The program refuses 4 and above |
 | `--judged <file>` | A text file in which the model wrote one judgment on each line. The receipt shows at most 20 of them, apart from what the program measured |
 

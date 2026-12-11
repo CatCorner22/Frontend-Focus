@@ -22,6 +22,8 @@ A normal site folder (`delivered/`): `index.html`, two style sheets (`tokens.css
 
 **3. One-file copy, page scripts not run: status 1, no deviation (`result-bundled-no-scripts/`).** The status is 1 only because the page holds a script that the check did not run, and the receipt says to check again with `--run-scripts`. That is the check working as designed.
 
+**4. The folder as delivered, with the new option `--with-folder` and page scripts run: status 0, no deviation (`result-folder/`).** After this trial, the Fit check learned to serve the files of the build's own folder (decision D90). Measured again with it, the folder as the helper delivered it shows no deviation; the program served 9 files, and the only place the page names that the folder lacks is the form's address `/order`. 27 contrast readings stay unreadable, as in point 2.
+
 ## What the helper found wrong in the Vision
 
 `REPORT.md` lists eleven points. The session checked each against the files; ten are faults of the Vision or the project, and one (a busy test port) belongs to the session's machine:

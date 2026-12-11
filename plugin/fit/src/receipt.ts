@@ -41,6 +41,11 @@ export interface Receipt {
   pageErrors: string[];
   scripts: { inline: number; external: number };
   loadFailures: { width: number; reason: string }[];
+  /**
+   * Only when the program served the files of the build's folder (`--with-folder`, decision D90): how many files, how many bytes,
+   * one SHA-256 over every name and its bytes, and the names that it did not read because each is a link (at most twenty).
+   */
+  siteFiles?: { count: number; bytes: number; sha256: string; skipped: string[] };
 }
 
 /** The repair budget: after three rounds a person decides. */
@@ -98,6 +103,10 @@ export function receiptMarkdown(receipt: Receipt): string {
   const out: string[] = [];
   out.push('# Fit check receipt', '');
   out.push(`Fingerprint of the Vision that this receipt measured against: \`${receipt.fingerprint}\`. The build: ${String(receipt.build.bytes)} bytes, SHA-256 \`${receipt.build.sha256}\`. Window widths: ${receipt.widths.join(', ')} pixels, each read with reduced motion and with motion allowed, the second one twice: when the page had loaded and its animations had ended (the program waits at most three seconds for them), and two seconds later.`, '');
+  if (receipt.siteFiles) {
+    const f = receipt.siteFiles;
+    out.push(`${f.count === 1 ? '1 file of the build’s folder was' : `${String(f.count)} files of the build’s folder were`} served at the site’s own address during the check (${String(f.bytes)} bytes, SHA-256 of names and contents \`${f.sha256}\`); a request for any other address was stopped.${f.skipped.length > 0 ? ` A link in the folder was not followed: ${f.skipped.map(shown).join(', ')}.` : ''}`, '');
+  }
   out.push(receipt.repairRound === 0 ? 'This is a first check: no repair round came before it.' : `This check came after repair round ${String(receipt.repairRound)} of at most ${String(MAX_REPAIR_ROUNDS)}.`, '');
   if (receipt.repairRound >= MAX_REPAIR_ROUNDS && receipt.status === 1) out.push(`The ${String(MAX_REPAIR_ROUNDS)} repair rounds are spent, and the page still deviates or holds something that could not be measured. The program will not check after a fourth repair. A person decides now: accept the page with what is listed below, repair it by hand, or change the design in the Studio and write the Vision again.`, '');
   out.push('This receipt keeps three things apart: what a program measured, what a model judged, and what still needs a person. It states what was checked. It does not say that the page is good, finished, or fit for any rule.', '');

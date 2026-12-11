@@ -106,6 +106,11 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-11 (fourth entry)
+- Work: decision D90, finding TR5-01. The Fit check's command line gains `--with-folder`: it serves the files of the build's folder, read before the browser starts and looked up by name, and nothing else. Trial 005's folder as delivered now measures status 0 (`plugin/fit/trials/005/result-folder/`).
+- Tests first: `plugin/fit/e2e/folder.e2e.ts` (3 tests) failed without the change (3 of 3) and pass with it.
+- Checks: `npm run check` exit 0 (382); every Fit check browser test, `plugin/fit/e2e`, 246 of 246 (1,122 s). The Studio's tests were not run again: no Studio, Mockup, or saving code changed since the full run of the third entry.
+
 - Date: 2026-12-11 (third entry)
 - Work: trial 005 (the first independent build) and the fixes that it and the first-time user's review found. Decision D89.
 - Trial 005: a helper that never saw the Fit check built the bakery page from the Vision as a site folder. As delivered: status 1, 11 deviations, because the Fit check stops requests for the page's own files (finding TR5-01, open). As one file (`bundle.py`, four listed changes), with page scripts run: status 0, no deviation. Record: `plugin/fit/trials/005/RECORD.md`.
