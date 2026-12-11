@@ -106,6 +106,11 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-11
+- Work: Reverie's three pictures restored to `apps/studio/src/brand/` at the owner's direction ("Restore Reverie"). The copy of the repository had arrived without them, so `apps/studio/test/reverie.test.ts` and the Studio build failed on the main line.
+- Where they came from: the masters stand in the owner's repositories `focus-north-star`, `cursor-frontend`, and `chatgpt_frontend` (`public/brand/`); in all three their SHA-256 sums equal the sums that `apps/studio/src/brand/README.md` records from the owner's package. The icon is the master, unchanged (its sum matches). The two poses were made again by the README's own recipe (Pillow 13.0.0 `quantize`, 256 colors, FASTOCTREE, Floyd–Steinberg, saved with `optimize`): they come out at 15,998 and 9,936 bytes, exactly the sizes that the README records, and were inspected beside the masters.
+- Evidence: `npm run check` passes (402 of 402 tests, 19 of 19 files); the Studio builds; the size check reads app.js 1,501 KB against 1,600 KB, as recorded for F041.
+
 - Date: 2026-12-10
 - Feature worked on (ID): F043, the taste reading follows the Vision and reads the customer's first screen (decision D83, extended; SPEC.md section 2.34)
 - Result: built on the same branch as F042 (draft pull request 12); not merged. F043 keeps `passes: false`, for the same reasons as F042.
