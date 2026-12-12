@@ -483,6 +483,29 @@
         "Read apps/studio/src/brand/README.md: the masters' SHA-256 sums, the palette derivation, and the rule that her identity is not redesigned here"
       ],
       "passes": false
+    },
+    {
+      "id": "F042",
+      "description": "The Fitter's taste reading reports ten tells of the long-standing default look and, with a sampled default-look file, how far a build's palette and layout stand from pages that a plain prompt built for the same Brief; the critic rubric and the commands fit-sample-default and fit-critique use it. The reading is advice and changes no status.",
+      "spec_section": "SPEC.md section 2.33",
+      "steps": [
+        "Run plugin/fit/test/taste.test.ts: each tell is found from its own signal and not below its threshold, purple is told from blue and gray, palette distance and layout correlation compute as stated, a build within 20 RGB units of a sample is near, and a wrong default-look file is refused",
+        "Run plugin/fit/e2e/taste.e2e.ts: the planted default page shows all ten tells, the directed page none, a page script that lies about its styles changes nothing, and the page's requests are stopped",
+        "Sample three plain pages with taste-cli.ts sample, then read a near build and an away build with --default: the reports say near and away",
+        "Plant an instruction as the page's typeface name and headline: TASTE.md and taste.json do not repeat it",
+        "Point the result folder at a link, give a missing build, a sample file that exists, and a wrong default-look file: each gives status 2 and writes nothing"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F043",
+      "description": "With the Vision, the taste reading marks a tell that the Vision chose (its typeface, a purple among its colors) as chosen and does not count it against the build, and it reports where the business name, the headline, and the primary action first stand on a phone at 375 pixels and whether each is on the first screen.",
+      "spec_section": "SPEC.md section 2.34",
+      "steps": [
+        "Run plugin/fit/test/taste.test.ts: a default typeface that the Vision names is chosen, another default is not, the purple tells are chosen only when a Vision color is purple, and the report counts chosen tells apart and lists the first screen",
+        "Run plugin/fit/e2e/taste.e2e.ts under 'with the Vision': the reference build's three texts are found at 375 pixels, a block of 1,500 pixels pushes the primary action down, and a folder without a Vision gives status 2 and writes nothing"
+      ],
+      "passes": false
     }
   ]
 }
