@@ -106,6 +106,13 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-12
+- Work: a repair to the proposed explorer (decision D84; same draft pull request); no feature number
+- Result: pushed to the draft pull request; not merged.
+- What it does: the explorer no longer tries to open a trigger that is hidden at the window's width (for example a phone-only "Menu" button at 1280 pixels). It records that trigger as "not tested" with the reason, where the first version reported a false "Escape does not return focus" failure. The book's harness found the fault: 5 false failures on pages whose menus are hidden at desktop width.
+- Tests: written first and seen to fail for the missing behavior, then 2 new browser tests in `plugin/fit/e2e/explore.e2e.ts` (hidden at 1280 pixels: not tested, and the form checks still report; visible at 375 pixels: tested and holds).
+- Evidence: `plugin/fit/e2e/explore.e2e.ts` passes 4 of 4. `npx eslint --max-warnings 0` passes on both files. `npm run check` passes typecheck, lint, and the boundary rule; the unit run gives 374 of 374 tests and fails only the suite `apps/studio/test/reverie.test.ts`, which already fails on `main` (the brand pictures are not in the repository). The red-team reviewers and the reviewer subagent were not run (decision D55).
+
 - Date: 2026-12-11
 - Work: two proposed checks for the Fitter, the explorer and token reuse (decision D84); no feature number, because nothing joins the Fit check yet
 - Result: draft pull request for the owner's review; not merged.

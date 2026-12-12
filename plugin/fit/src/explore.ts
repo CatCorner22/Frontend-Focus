@@ -4,6 +4,7 @@
 // What it does, in order:
 //   1. Presses Tab through the page and checks that every visible control is reached and that focus never sticks.
 //   2. Opens up to five disclosure or dialog triggers with Enter, presses Escape, and checks that focus returns to the trigger.
+//      A trigger hidden at the current window width is reported as not tested, never as a failure.
 //   3. For each form: submits it empty and checks that fields are marked invalid and a message or moved focus follows;
 //      then fills every field by its type and autocomplete token, submits again, and checks for a confirmation and no invalid field.
 // What it does not do: judge wording, test pages without a <form> beyond steps 1 and 2, or replace a person using a screen reader.
@@ -13,6 +14,8 @@ export interface ExploreCheck {
   readonly check: string;
   readonly holds: boolean;
   readonly detail: string;
+  /** True when the explorer could not run the check (for example, a menu button hidden at this window width). `holds` is then false, and the check is neither a pass nor a deviation. */
+  readonly notTested?: true;
 }
 
 const SUBMIT = 'button[type=submit],button:not([type]),input[type=submit]';
@@ -52,7 +55,13 @@ async function triggers(page: Page): Promise<ExploreCheck[]> {
   const results: ExploreCheck[] = [];
   const found = await page.$$('[aria-expanded],[aria-haspopup],button[popovertarget]');
   for (const trigger of found.slice(0, 5)) {
-    const label = (await trigger.innerText()).trim().slice(0, 30);
+    const label = ((await trigger.innerText()).trim() || (await trigger.getAttribute('aria-label')) || 'unnamed').slice(0, 30);
+    // A trigger that is not drawn at this width (a phone-only menu button on a wide window) cannot take focus. Calling it a
+    // failure would be false: the book's first explorer reported five such "failures" that were its own fault.
+    if (!(await trigger.isVisible())) {
+      results.push({ check: `Escape returns focus to "${label}"`, holds: false, notTested: true, detail: 'the trigger is hidden at this window width; not tested' });
+      continue;
+    }
     await trigger.focus();
     await page.keyboard.press('Enter');
     await page.waitForTimeout(150);

@@ -41,6 +41,13 @@ const SILENT = `<!doctype html><html lang="en"><head><title>Book a repair</title
 <button>Send request</button>
 </form></main></body></html>`;
 
+// A menu button that is drawn only on a narrow window, and a form with no script: a submit reloads the page.
+const HIDDEN_MENU = `<!doctype html><html lang="en"><head><title>Studio</title><style>#menu{display:none}@media (max-width:600px){#menu{display:inline-block}}</style></head><body><main>
+<h1>Studio</h1>
+<button type="button" id="menu" aria-expanded="false">Menu</button>
+<form><label for="name">Name</label><input id="name" name="name"><button>Send</button></form>
+</main></body></html>`;
+
 let browser: Browser;
 const dir = mkdtempSync(join(tmpdir(), 'fit-explore-'));
 const url = (name: string, html: string): string => {
@@ -68,6 +75,25 @@ describe('the explorer', () => {
       'form 1: a valid submit confirms',
     ]);
     expect(results.filter((r) => !r.holds)).toEqual([]);
+  });
+
+  it('reports a trigger hidden at this width as not tested, and survives a form whose submit reloads the page', async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const results = await explore(page, url('hidden', HIDDEN_MENU));
+    await page.close();
+    const menu = results.find((r) => r.check.includes('"Menu"'));
+    expect(menu).toMatchObject({ holds: false, notTested: true });
+    // The run reaches both form checks instead of stopping at the reload, and it reports the silent form as it is.
+    expect(results.filter((r) => r.check.startsWith('form 1')).map((r) => r.holds)).toEqual([false, false]);
+  });
+
+  it('tests the same trigger when the window is narrow enough to draw it', async () => {
+    const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
+    const results = await explore(page, url('hidden-phone', HIDDEN_MENU));
+    await page.close();
+    const menu = results.find((r) => r.check.includes('"Menu"'));
+    expect(menu?.notTested).toBeUndefined();
+    expect(menu?.holds).toBe(true);
   });
 
   it('fails the empty-submit check when the form marks nothing invalid', async () => {
