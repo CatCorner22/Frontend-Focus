@@ -49,6 +49,17 @@ The receipt keeps three things apart: what the program measured, what the model 
 - The program checks only **a part** of some Floor requirements (for example, for requirement A2 it checks that every image has an `alt` attribute, not that the words fit the picture). The receipt lists that part for each requirement, by its id.
 - The program reads the Floors in one wording, called an edition. A Vision from an older Studio may word a requirement differently; the program then checks none of the Floors and says so. Write the Vision again from the Studio.
 
+## Two proposed checks (not part of the Fit check yet)
+
+Two programs stand in `fit/src/` as proposals (decision D84). Neither changes the receipt, the status, or any Floor; nothing calls them yet. Each has browser or text tests in `fit/e2e/`.
+
+| Program | What it does | Why it exists | What can go wrong |
+|---|---|---|---|
+| `explore.ts` (the explorer) | Uses the page the way a keyboard user would: presses Tab through every control, opens up to five disclosure or dialog triggers with Enter and closes them with Escape, then submits each form empty and again filled with valid values. It returns one line per check: holds or does not hold, with the counts | The Fit check reads style values and never uses the page. On 20 test pages (book "Frontend Everything", chapter 39f) the explorer ran 56 checks and caught 1 defect that the static checks missed: a form that marked no field invalid after an empty submit | It fills fields by their type and `autocomplete` token, so a field with neither gets a name; a form that needs a specific value can fail the valid submit although a person would pass it. It reads a confirmation by words ("thank", "received", "booked", "sent", "confirm"), so a confirmation in other words reads as missing. It judges no wording and replaces no person with a screen reader |
+| `token-reuse.ts` (token reuse) | Counts, in the page's `<style>` elements, how many color declarations and how many spacing and type-size declarations use a design token (`var(--...)`) and how many use a literal value. The proposed rule holds at 90 percent or more for both | A build that types its own values drifts from the Vision a little at a time. On 18 builder pages, 73 to 97 percent of color declarations used tokens but only 0 to 22 percent of spacing and type sizes did; no page reached 90 percent for both | It reads text with patterns, not a full CSS parser; it skips `style=""` attributes and every rule whose selector contains `:root`. It counts a declaration, not how much of the page that declaration paints |
+
+A third proposal needs no program: **one recorded Direction per build.** In the book's experiment 3, six builders given six different assigned Directions produced six distinct pages (near-match colors 0.46, against 0.79 to 0.89 when builders shared one prompt with examples), and a blind matcher paired each page with its Direction 6 of 6. Experiment 2 showed the opposite risk: an example written into repeated instructions becomes the default, and every builder copied it. The proposal: `fit-build` names the Direction that the owner picked, from the Vision, and repeated instructions carry no single worked example. The owner decides whether to adopt it.
+
 ## Running the program without Claude Code
 
 `node fit/src/cli.ts [--run-scripts] [--round <0 to 3>] [--judged <file>] <build.html> <folder of the Vision> <result folder>`

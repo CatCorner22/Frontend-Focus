@@ -106,6 +106,20 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-12
+- Work: a repair to the proposed explorer (decision D84; same draft pull request); no feature number
+- Result: pushed to the draft pull request; not merged.
+- What it does: the explorer no longer tries to open a trigger that is hidden at the window's width (for example a phone-only "Menu" button at 1280 pixels). It records that trigger as "not tested" with the reason, where the first version reported a false "Escape does not return focus" failure. The book's harness found the fault: 5 false failures on pages whose menus are hidden at desktop width.
+- Tests: written first and seen to fail for the missing behavior, then 2 new browser tests in `plugin/fit/e2e/explore.e2e.ts` (hidden at 1280 pixels: not tested, and the form checks still report; visible at 375 pixels: tested and holds).
+- Evidence: `plugin/fit/e2e/explore.e2e.ts` passes 4 of 4. `npx eslint --max-warnings 0` passes on both files. `npm run check` passes typecheck, lint, and the boundary rule; after `main` was merged into the branch on 2026-12-12 (pull request 12 had landed), the unit run gives 398 of 398 tests and fails only the suite `apps/studio/test/reverie.test.ts`, which already fails on `main` (the brand pictures are not in the repository). The red-team reviewers and the reviewer subagent were not run (decision D55).
+
+- Date: 2026-12-11
+- Work: two proposed checks for the Fitter, the explorer and token reuse (decision D84); no feature number, because nothing joins the Fit check yet
+- Result: draft pull request for the owner's review; not merged.
+- What it does: `plugin/fit/src/explore.ts` presses Tab through a page, opens and closes up to five triggers, and submits each form empty and filled; `plugin/fit/src/token-reuse.ts` counts token and literal color, spacing, and type-size declarations. `plugin/README.md` explains both, their limits, and the proposal of one recorded Direction per build.
+- Tests: `plugin/fit/e2e/token-reuse.e2e.ts` (4 text tests) and `plugin/fit/e2e/explore.e2e.ts` (2 browser tests: a well-built page passes all 4 checks; a silent form fails the empty-submit check). A limit, said plainly: the tests were written after the programs, which were ported from the book's harness, not test-first.
+- Evidence: the 2 new test files pass 6 of 6. `npm run check` passes typecheck, lint, and the boundary rule; the unit run fails only `apps/studio/test/reverie.test.ts`, which already fails on `main` because `apps/studio/src/brand/cat-library.png` is not in the repository. The red-team reviewers and the reviewer subagent were not run (decision D55).
+
 - Date: 2026-12-10
 - Feature worked on (ID): F043, the taste reading follows the Vision and reads the customer's first screen (decision D83, extended; SPEC.md section 2.34)
 - Result: built on the same branch as F042 (draft pull request 12); not merged. F043 keeps `passes: false`, for the same reasons as F042.
