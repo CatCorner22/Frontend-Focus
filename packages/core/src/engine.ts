@@ -10,7 +10,6 @@ import type { Option, Step, Tunable } from './catalog/types.js';
 import { A11Y_PROFILES, DEFAULT_PARAMS, FONTS, PARAM_RANGES, PARAM_VALUES, RETIRED_FONTS, assertKnownParams, type A11yProfile, type DesignParams } from './params.js';
 import { BRIEF_KEYS, BRIEF_MAX, cleanLoaded, type Brief } from './brief.js';
 import { SAMPLE_CONTENT, type SiteContent } from './templates/smallBusiness.js';
-import { deriveTokens, type DerivedTokens } from './tokens.js';
 import { cutUnits, visibleText } from './text.js';
 
 /** The version of the saved-project shape. Raise it on every change of shape, and add a migration and a fixture file for the old shape. */
@@ -693,11 +692,6 @@ export function generateDirections(seed: number, count: number, avoid: DesignPar
       group: null,
     };
   });
-}
-
-/** Tokens for the project's current state. */
-export function projectTokens(project: Project): DerivedTokens {
-  return deriveTokens(project.params, project.a11y);
 }
 
 export function nextStepId(stepId: string): string | null {
