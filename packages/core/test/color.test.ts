@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, contrastOnWash, contrastOver, ensureContrast, ensureContrastAll, hexOver, isInGamut, luminance, readableOn, toGamut, toHex, toRgb, type Oklch } from '../src/index.js';
+import { contrast, contrastOnWashEmitted, contrastOverEmitted, ensureContrast, ensureContrastAll, hexOver, luminance, readableOn, toGamut, toHex, toRgb, type Oklch } from '../src/index.js';
 import { contrastHex } from './helpers.js';
 
 const WHITE: Oklch = { l: 1, c: 0, h: 0 };
@@ -41,14 +41,15 @@ describe('color conversion', () => {
 
   it('maps an out-of-gamut color into gamut by lowering chroma only', () => {
     const vivid: Oklch = { l: 0.7, c: 0.4, h: 150 };
-    expect(isInGamut(vivid)).toBe(false);
     const mapped = toGamut(vivid);
     expect(mapped.l).toBe(vivid.l);
     expect(mapped.h).toBe(vivid.h);
     expect(mapped.c).toBeLessThan(vivid.c);
-    expect(isInGamut(mapped)).toBe(true);
+    // The mapped color fits, so mapping it again changes nothing.
+    expect(toGamut(mapped)).toEqual(mapped);
     // The mapped chroma is the largest that fits: a little more would leave the gamut.
-    expect(isInGamut({ ...mapped, c: mapped.c + 0.004 })).toBe(false);
+    const more = { ...mapped, c: mapped.c + 0.004 };
+    expect(toGamut(more).c).toBeLessThan(more.c);
     // A color that already fits is returned unchanged.
     expect(toGamut({ l: 0.5, c: 0.05, h: 200 })).toEqual({ l: 0.5, c: 0.05, h: 200 });
   });
@@ -68,14 +69,18 @@ describe('WCAG contrast', () => {
     expect(luminance(gray(0x80))).toBeCloseTo(0.2159, 3);
   });
 
-  it('measures translucent text as the eye receives it', () => {
-    // White at half strength over black is a mid gray.
-    expect(contrastOver(WHITE, 0.5, BLACK)).toBeCloseTo(contrastHex('#808080', '#000000'), 1);
-    expect(contrastOver(WHITE, 1, BLACK)).toBeCloseTo(21, 1);
+  it('measures translucent text as the eye receives it, with the worst blend a browser may draw', () => {
+    // White at half strength over black is a mid gray (127.5 of 255); the worst blend is one step darker (126.5 of 255).
+    const halfWhite = contrastOverEmitted(WHITE, 0.5, BLACK);
+    expect(halfWhite).toBeGreaterThan(contrastHex('#7e7e7e', '#000000'));
+    expect(halfWhite).toBeLessThan(contrastHex('#7f7f7f', '#000000'));
+    expect(contrastOverEmitted(WHITE, 1, BLACK)).toBeCloseTo(21, 5);
     // 127.5 of 255 rounds to 127 or 128, depending on the last bit of the arithmetic.
     expect(['#7f7f7f', '#808080']).toContain(hexOver(WHITE, 0.5, BLACK));
-    // Black text over a half-strength white wash on black: the wash is the same mid gray.
-    expect(contrastOnWash(BLACK, WHITE, 0.5, BLACK)).toBeCloseTo(contrastHex('#000000', '#808080'), 1);
+    // Black text over a half-strength white wash on black: the wash is the same mid gray, again one step toward the text.
+    const onWash = contrastOnWashEmitted(BLACK, WHITE, 0.5, BLACK);
+    expect(onWash).toBeGreaterThan(contrastHex('#000000', '#7e7e7e'));
+    expect(onWash).toBeLessThan(contrastHex('#000000', '#7f7f7f'));
   });
 });
 
