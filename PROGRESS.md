@@ -106,6 +106,11 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-17
+- Work: the stored receipts of build trials 001, 002, and 003 (`receipt.json` and `RECEIPT.md`) written again by the Fit check, at the owner's word ("Proceed"). F040 (decision D81) added the words "and not the very color of what lies behind it" to the Content measure's note, and the stored receipts still held the older note, so the byte-for-byte test of `trial.e2e.ts` failed 3 times.
+- What changed, and only that: one line in each of the 6 files, the Content note, with exactly those added words. No status, deviation, count, or measure changed; the stored pages and Vision files are untouched.
+- Evidence: `trial.e2e.ts` passes 18 of 18 (15 of 18 before); `npm run check` passes 402 of 402.
+
 - Date: 2026-12-11
 - Work: Reverie's three pictures restored to `apps/studio/src/brand/` at the owner's direction ("Restore Reverie"). The copy of the repository had arrived without them, so `apps/studio/test/reverie.test.ts` and the Studio build failed on the main line.
 - Where they came from: the masters stand in the owner's repositories `focus-north-star`, `cursor-frontend`, and `chatgpt_frontend` (`public/brand/`); in all three their SHA-256 sums equal the sums that `apps/studio/src/brand/README.md` records from the owner's package. The icon is the master, unchanged (its sum matches). The two poses were made again by the README's own recipe (Pillow 13.0.0 `quantize`, 256 colors, FASTOCTREE, Floyd–Steinberg, saved with `optimize`): they come out at 15,998 and 9,936 bytes, exactly the sizes that the README records, and were inspected beside the masters.
