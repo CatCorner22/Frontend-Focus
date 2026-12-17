@@ -106,6 +106,15 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-17 (eighth entry)
+- Work: decision D96, point 5: the two findings of the Cursor Bugbot review of PR 17. The focus check finishes only the transitions that its own focus and blur start (the page's own running transitions are left alone), and it sees transitions inside open shadow roots.
+- Tests first: a new test (a slow page fade that must keep running, and a shadow-root host whose focus change is a transitioned size) failed on each point without the change.
+- Checks: `npm run check` exit 0 (407); `plugin/fit/e2e` exit 0, 271 of 271 (1,239 s).
+
+- Date: 2026-12-17 (seventh entry)
+- Work: decision D96, the three findings of the Codex review of PR 13 on the focus check (Floor A7) in `plugin/fit/src/floors.ts`: summaries of details elements are checked; an autofocused element is blurred before its rest look is read; running CSS transitions are finished before each look is read.
+- Tests first: a new planted defect (a summary without a focus look) and a new test (an autofocused field first in the focus order, and a button whose ring fades in) both failed without the change and pass with it.
+- Checks: the Fit check's browser tests (`plugin/fit/e2e`) exit 0, 270 of 270 (1,249 s), on `main` after PR 13 merged. One older A7 test passed only because of the transition defect; its planted style was corrected (D96, point 4). `npm run check` on the new main: 407 of 407. The Studio suite was not run: nothing of the Studio changed.
 - Date: 2026-12-17
 - Work: the stored receipts of build trials 001, 002, and 003 (`receipt.json` and `RECEIPT.md`) written again by the Fit check, at the owner's word ("Proceed"). F040 (decision D81) added the words "and not the very color of what lies behind it" to the Content measure's note, and the stored receipts still held the older note, so the byte-for-byte test of `trial.e2e.ts` failed 3 times.
 - What changed, and only that: one line in each of the 6 files, the Content note, with exactly those added words. No status, deviation, count, or measure changed; the stored pages and Vision files are untouched.

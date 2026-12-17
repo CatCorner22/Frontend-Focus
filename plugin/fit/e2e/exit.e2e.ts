@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DIRECTIONS, FLOORS_EDITION as CORE_EDITION, FLOOR_RULES, applyDirection, createProject, writeVision, type Project } from '@refraction/core';
 import { built } from './built.ts';
 import { FitError, fit, type Receipt } from '../src/fit.ts';
-import { CHECKED_PART, FLOORS_EDITION, statedEdition, writtenFloorIds } from '../src/floors.ts';
+import { CHECKED_PART, FLOORS_EDITION, collectFloorFacts, statedEdition, writtenFloorIds } from '../src/floors.ts';
 
 const LOCAL_BROWSER = process.env['PW_CHROMIUM'] ? { executablePath: process.env['PW_CHROMIUM'] } : {};
 let browser: Browser;
@@ -98,8 +98,11 @@ const DEFECTS: [name: string, html: () => string, measureId: string, line: RegEx
   ['A4: a button without a name', () => inBody('<button type="button"></button>'), 'floors', /^A4: 1 link or button has no name/m],
   ['A5 and Q13: no lang', () => once(reference, /<html lang="[^"]*"/, '<html'), 'floors', /^A5: the html element has no lang value[\s\S]*^Q13: the html element has no lang value/m],
   ['A7: the focus outline taken away everywhere', () => inHead('<style>*:focus, *:focus-visible { outline: none !important; }</style>'), 'floors', /^A7: \d+ elements that take the focus show no change when focused/m],
-  ['A7: a skip link that shows itself only by sliding into view passes, and a field without a ring fails', () => inHead('<style>.skip:focus, .skip:focus-visible { outline: none !important; } .field input:focus-visible { outline: none !important; box-shadow: none !important; }</style>'), 'floors', /^A7: \d+ elements? that takes? the focus shows? no change when focused, first input\b/m],
+  // The field loses its faint inset shadow at rest too: a focus that only takes that shadow away is a change, and the check counted it
+  // as none only while it read the shadow's fade at its first moment (decision D96).
+  ['A7: a skip link that shows itself only by sliding into view passes, and a field without a ring fails', () => inHead('<style>.skip:focus, .skip:focus-visible { outline: none !important; } .field input, .field input:focus-visible { outline: none !important; box-shadow: none !important; }</style>'), 'floors', /^A7: \d+ elements? that takes? the focus shows? no change when focused, first input\b/m],
   ['A7: one link whose focus look is its rest look', () => inBody('<a href="#main" class="planted-a7" style="outline:none !important">Planted plain link</a>'), 'floors', /^A7: 1 element that takes the focus shows no change when focused, first a\.planted-a7 "Planted plain link"/m],
+  ['A7: a disclosure summary whose focus look is its rest look (Codex review on PR 13)', () => inBody('<details><summary class="planted-a7" style="outline:none !important">Planted summary</summary><p>Planted detail</p></details>'), 'floors', /^A7: 1 element that takes the focus shows no change when focused, first summary\.planted-a7 "Planted summary"/m],
   ['A9: two small, crowded buttons', () => inBody('<button type="button" aria-label="Planted one" style="width:16px;height:16px;padding:0"></button><button type="button" aria-label="Planted two" style="width:16px;height:16px;padding:0;margin-left:2px"></button>'), 'floors', /^A9: \d+ pointer targets? are under 24 by 24 pixels and crowded/m],
   ['A10: two main landmarks', () => inBody('<main></main>'), 'floors', /^A10: the page has 2 main landmarks, not one/m],
   ['A11: a button before the skip link', () => once(reference, '<a class="skip"', '<button type="button">Planted</button><a class="skip"'), 'floors', /^A11: the first focusable element is not a link to a place in the page/m],
@@ -181,6 +184,35 @@ describe('M7 exit test: every planted defect is found', () => {
     expect(measure(receipt, 'contrast').deviations).toBeGreaterThan(0);
     expect(status).toBe(1);
     // That a pale text alone leaves the status at 0 here is tested in fit.e2e.ts ("reported as a contrast measurement, never as a status").
+  });
+});
+
+describe('Floor A7 does not report a focus look that it read too early (Codex review on PR 13)', () => {
+  it('reads the rest look of a field that the page focuses itself, and the end of a focus ring that fades in', async () => {
+    // The field stands first, so that no element before it takes the focus away; a ring that grows from a shadow of width 0 starts,
+    // when focused, at its rest look.
+    const html = once(inBody('<button type="button" class="planted-fade" style="outline:none !important;box-shadow:0 0 0 0 currentColor;transition:box-shadow 2s linear">Planted fade</button>'
+      + '<style>.planted-fade:focus{box-shadow:0 0 0 3px currentColor !important}</style>'), '<a class="skip"', '<label>Planted autofocus <input type="text" name="planted-auto" maxlength="10" autofocus></label><a class="skip"');
+    const { receipt } = await fit({ files, html, browser });
+    expect(measure(receipt, 'floors').items.join('\n')).not.toMatch(/^A7:/m);
+  });
+
+  // Cursor Bugbot review on PR 17: the check must finish only the transitions that its own focus started, and must see those inside
+  // an open shadow root too.
+  it('leaves the page’s own running transitions alone, and finishes a focus transition inside a shadow root', async () => {
+    const page = await browser.newPage();
+    try {
+      await page.setContent('<!doctype html><style>.slow{transition:opacity 60s linear} @starting-style{.slow{opacity:0}}'
+        + '.host{outline:none}</style><p class="slow">Planted slow fade</p>'
+        + '<div class="host" tabindex="0"><template shadowrootmode="open"><style>span{display:inline-block;transition:padding 2s linear} :host(:focus) span{padding:20px}</style><span>Planted host</span></template></div>');
+      const playing = (): Promise<string[]> => page.evaluate(() => document.getAnimations().map((a) => a.playState));
+      expect(await playing()).toEqual(['running']);
+      const facts = await page.evaluate(`(${collectFloorFacts.toString()})()`) as { focusUnchanged: string[] };
+      expect(facts.focusUnchanged).not.toContain('div.host');
+      expect(await playing()).toEqual(['running']);
+    } finally {
+      await page.close();
+    }
   });
 });
 
