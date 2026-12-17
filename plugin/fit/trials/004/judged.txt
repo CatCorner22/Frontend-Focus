@@ -1,0 +1,9 @@
+The four photographs are placeholders ("Your photo"); they are drawn as decoration hidden from screen readers until the owner supplies real photographs with alt text.
+The facts were placeholder words of a dental practice; I replaced them with three facts taken from the owner's own texts (open six days, 30 hours of rising, last order at 6 p.m.).
+The fourth price, "Urgent visit $88", was a placeholder of a dental practice; I left it out.
+The menu words were placeholders; I chose Bread, Prices, About, Order, each linking to its section of this page.
+The links "About country sourdough", "About seeded rye", and "About morning buns" had no page to lead to; I left them out.
+The order form posts to /order, an address on the site that the owner must still create; the page cannot receive data, and the receiving program must check every field again.
+The page has no script: the notice after an action belongs on the page that /order answers with, and the error message beside a field is the browser's own until the receiving program answers with its own message.
+The phone number links use tel:+15550142290, which I derived from (555) 014-2290 and a United States country code; the owner must confirm the country code.
+I judged by eye that the page matches mockup.html at 1280 pixels; I did not compare it pixel for pixel.

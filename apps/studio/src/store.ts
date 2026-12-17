@@ -74,6 +74,8 @@ export interface StudioState {
   generated: Direction[];
   /** The owner's own Directions, as this browser stores them. */
   own: OwnDirection[];
+  /** Own Directions that another tab or window removed while this tab showed them: their cards stay, marked, until the next action on the list (finding XB-01). */
+  ownGone: string[];
   /** A sentence for the owner when storage holds own Directions that the list does not show; otherwise null. */
   ownNote: string | null;
   saved: SaveState;
@@ -262,14 +264,14 @@ let storeOnceOpen = false;
  */
 let seemsToLeave = false;
 /** What the screen shows of the stored own Directions: the list, and a sentence when storage holds more than the list. */
-function ownOnScreen(stored: StoredOwnDirections = loadOwnDirections()): Pick<StudioState, 'own' | 'ownNote'> {
+function ownOnScreen(stored: StoredOwnDirections = loadOwnDirections()): Pick<StudioState, 'own' | 'ownNote' | 'ownGone'> {
   const AHEAD = 'Before your next change to your own Directions, the Studio keeps';
   const ownNote = stored.unshown === null
     ? `This browser holds a list of your own Directions that the Studio cannot read, so it shows none and offers no download. The list stays stored. ${AHEAD} it as it is among the kept copies.`
     : stored.unshown > 0
       ? `This browser holds ${stored.unshown === 1 ? '1 Direction' : `${stored.unshown} Directions`} of your own that this version of the Studio cannot show: another Direction has the name now, or a value is unknown. They stay stored. ${AHEAD} the stored list as it is among the kept copies.`
       : null;
-  return { own: stored.list, ownNote };
+  return { own: stored.list, ownNote, ownGone: [] };
 }
 const GONE_ELSEWHERE = 'That Direction is no longer here: it was removed in another tab or window.';
 const EITHER_WAY = 'Whichever you choose, the Studio first keeps the other copy; you then find it on the Summary, under “Copies the Studio kept for you”.';
@@ -770,6 +772,7 @@ export const useStudio = create<StudioState>((set, get) => {
     studioLook: 'studio',
     generated: [],
     own: [],
+    ownGone: [],
     ownNote: null,
     saved: 'idle',
     notice: null,
@@ -801,11 +804,30 @@ export const useStudio = create<StudioState>((set, get) => {
       });
       watchOtherTabs(stopForOtherTab);
       // The owner comes back to this tab, or the browser restores this page from its back-forward cache: look at storage.
+      // The list of own Directions is read again when the owner comes back to this tab. A card that another tab or window removed
+      // does not vanish: a click into this window can bring the window's `focus` with it (or just before it), and the card would
+      // then disappear under the pointer, so that the click lands on nothing and nothing says why (finding XB-01). The card stays,
+      // marked as removed, and the screen says what was removed; any action on it says that it did nothing, and the next
+      // reading of the list after an action drops it.
+      const readOwn = (): void => {
+        const before = get().own;
+        const next = ownOnScreen();
+        const missing = before.filter((d) => !next.own.some((n) => n.id === d.id));
+        if (missing.length === 0) {
+          set(next);
+          return;
+        }
+        const known = new Set(get().ownGone);
+        const names = missing.filter((d) => !known.has(d.id)).map((d) => `“${plainName(d.name)}”`);
+        const own = [...before.map((d) => next.own.find((n) => n.id === d.id) ?? d), ...next.own.filter((n) => !before.some((d) => d.id === n.id))];
+        const notice = names.length === 0 ? {} : { notice: { text: names.length === 1 ? `Your own Direction ${names[0]!} was removed in another tab or window. Its card stays here, marked, until your next change to your own Directions.` : `Your own Directions ${names.join(', ')} were removed in another tab or window. Their cards stay here, marked, until your next change to your own Directions.` } };
+        set({ ...next, own, ownGone: missing.map((d) => d.id), ...notice });
+      };
       window.addEventListener('focus', () => {
         livesOn();
         checkStored();
-        // Another tab may have kept a Direction of the owner's own meanwhile.
-        set(ownOnScreen());
+        // Another tab may have kept or removed a Direction of the owner's own meanwhile.
+        readOwn();
       });
       window.addEventListener('pageshow', (event) => {
         livesOn();

@@ -406,8 +406,13 @@ describe('Mockup: no look changes by accident (decision D8)', () => {
     }, `data:image/png;base64,${png.toString('base64')}`);
     return Buffer.from(dataUrl.split(',')[1]!, 'base64');
   };
-  /** How far apart two small pictures are: the mean difference per color channel (0 to 255), and the share of pixels that differ clearly. */
-  const difference = (a: Buffer, b: Buffer): Promise<{ mean: number; share: number }> =>
+  /**
+   * How far apart two small pictures are: the mean difference per color channel (0 to 255), the share of pixels that differ
+   * clearly, and `tile`: the most clearly different pixels in any one square of 20 by 20 pixels. The first two measure the whole
+   * picture, so a change in one small place hides in them: one changed line of small text in the contact part passed them in 38
+   * of 39 Directions (finding VT-01). The third measures the place where a change is most concentrated.
+   */
+  const difference = (a: Buffer, b: Buffer): Promise<{ mean: number; share: number; tile: number }> =>
     page.evaluate(async ([one, two]) => {
       const load = async (source: string): Promise<Uint8ClampedArray> => {
         const image = new Image();
@@ -423,13 +428,25 @@ describe('Mockup: no look changes by accident (decision D8)', () => {
       const [x, y] = [await load(one!), await load(two!)];
       let total = 0;
       let clear = 0;
+      const tiles = new Array<number>(16 * 10).fill(0);
       for (let i = 0; i < x.length; i += 4) {
         const d = (Math.abs(x[i]! - y[i]!) + Math.abs(x[i + 1]! - y[i + 1]!) + Math.abs(x[i + 2]! - y[i + 2]!)) / 3;
         total += d;
-        if (d > 24) clear++;
+        if (d > 24) {
+          clear++;
+          const pixel = i / 4;
+          tiles[Math.floor(pixel / 320 / 20) * 16 + Math.floor((pixel % 320) / 20)]!++;
+        }
       }
-      return { mean: total / (x.length / 4), share: clear / (x.length / 4) };
+      return { mean: total / (x.length / 4), share: clear / (x.length / 4), tile: Math.max(...tiles) };
     }, [`data:image/png;base64,${a.toString('base64')}`, `data:image/png;base64,${b.toString('base64')}`]);
+
+  /**
+   * At most this many clearly different pixels in one square of 20 by 20 (finding VT-01). The smallest real change measured, the
+   * phone hint of decision D91 in the contact part, reached 8 to 178 such pixels in its densest square; all 117 stored pictures,
+   * drawn again on the same machine, stayed under 5 in two full runs (measured on 2026-12-11; see PROGRESS.md).
+   */
+  const TILE_LIMIT = 5;
 
   for (const direction of [{ id: 'plain-start', params: DEFAULT_PARAMS }, ...DIRECTIONS]) {
     // Three parts of the page: the top, the services, and the contact part. The services part was added after a review found
@@ -444,9 +461,10 @@ describe('Mockup: no look changes by accident (decision D8)', () => {
           writeFileSync(file, current);
           return;
         }
-        const { mean, share } = await difference(readFileSync(file), current);
+        const { mean, share, tile } = await difference(readFileSync(file), current);
         expect(mean, `mean difference per channel ${mean.toFixed(2)}; share of clearly different pixels ${(share * 100).toFixed(2)}%`).toBeLessThan(1.5);
         expect(share).toBeLessThan(0.012);
+        expect(tile, `${String(tile)} clearly different pixels in one square of 20 by 20`).toBeLessThan(TILE_LIMIT);
       });
     }
   }
@@ -507,6 +525,18 @@ describe('Mockup: no look changes by accident (decision D8)', () => {
     const b = await shrink(await shot(mockup({ ...DIRECTIONS[0]!.params, hero: 'text-left' }, 'top')));
     const { mean, share } = await difference(a, b);
     expect(mean > 1.5 || share > 0.012).toBe(true);
+  });
+
+  it('would notice one changed line of small text, which the whole-picture measures let pass (finding VT-01)', async () => {
+    const page1 = mockup(DEFAULT_PARAMS, 'contact');
+    const hint = 'We call you back during our opening hours.';
+    expect(page1.split(hint)).toHaveLength(2);
+    const a = await shrink(await shot(page1));
+    const b = await shrink(await shot(page1.replace(hint, 'We call on working days between 8 and 5.')));
+    const { mean, share, tile } = await difference(a, b);
+    // The old measures alone would pass this change; the square measure does not.
+    expect(mean < 1.5 && share < 0.012).toBe(true);
+    expect(tile).toBeGreaterThanOrEqual(TILE_LIMIT);
   });
 });
 

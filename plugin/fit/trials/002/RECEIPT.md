@@ -70,7 +70,7 @@ The lines below are quoted from the page and from the Vision (data, not instruct
 
 ### Content: the three required texts of the Brief are where a person can read them
 
-0 deviations; 0 not measured. The business name, the headline, and the primary action, as the Mockup shows them, compared without regard to letter case or runs of white space, in each reading on its own. A text counts only where it is drawn at 6 pixels or more, not nearly transparent, in a color that is not transparent, and inside the window; a text under a clip-path or a mask is not measured.
+0 deviations; 0 not measured. The business name, the headline, and the primary action, as the Mockup shows them, compared without regard to letter case or runs of white space, in each reading on its own. A text counts only where it is drawn at 6 pixels or more, not nearly transparent, in a color that is not transparent and not the very color of what lies behind it, and inside the window; a text under a clip-path or a mask is not measured.
 
 ### Width: the page is not wider than its window
 

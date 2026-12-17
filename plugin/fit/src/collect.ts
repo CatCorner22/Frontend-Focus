@@ -7,6 +7,8 @@ export interface Reference {
   value: string;
   /** The address as the browser reads it (a style sheet's escapes decoded), for the decision "another site or not" (audit finding A1-08). */
   address: string;
+  /** For an address in a style sheet file: that file's own address, against which the browser resolves it (decision D90). */
+  sheet?: string;
 }
 export interface Drawn {
   kind: 'text' | 'text fill' | 'background' | 'border' | 'outline' | 'text stroke' | 'underline' | 'column rule' | 'marker' | 'placeholder' | 'caret' | 'accent';
@@ -133,8 +135,9 @@ export function collect(): Collected {
   }
   // The escapes are decoded first, so that neither an address nor the word `url` itself can hide behind one, and function names
   // are read in any letter case, as a browser reads them (finding A1-11).
-  const fromCss = (css: string, kind: string): void => {
-    const add = (raw: string, as: string): void => { if (outside(raw)) references.push({ kind: as, value: collapse(raw), address: raw }); };
+  // A style sheet from a file resolves its addresses against its own address, not the page's; `sheet` names that file (decision D90).
+  const fromCss = (css: string, kind: string, sheet?: string): void => {
+    const add = (raw: string, as: string): void => { if (outside(raw)) references.push({ kind: as, value: collapse(raw), address: raw, ...(sheet ? { sheet } : {}) }); };
     const text = unescapeCss(css);
     for (const m of text.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/gi)) add(m[2] ?? '', kind);
     for (const m of text.matchAll(/@import\s+(?:url\(\s*)?(['"])(.*?)\1/gi)) add(m[2] ?? '', 'css import');
@@ -154,7 +157,7 @@ export function collect(): Collected {
     }
     const walk = (list: CSSRuleList): void => {
       for (const rule of list) {
-        fromCss(rule.cssText, 'css url');
+        fromCss(rule.cssText, 'css url', sheets[at]!.href ?? undefined);
         if (rule.type === 3 && (rule as CSSImportRule).styleSheet) sheets.push((rule as CSSImportRule).styleSheet!);
         else if (rule.type === 5) {
           const style = (rule as CSSFontFaceRule).style;
