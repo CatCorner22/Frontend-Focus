@@ -152,14 +152,18 @@ export const PHONE_FIRST_SCREEN_CSS = `  /* The customer's first screen (SPEC.md
   /* The links of the top bar stay in one row that scrolls sideways, instead of wrapping into up to three rows of 44 pixels. */
   .nav nav { min-width: 0; max-width: 100%; }
   .nav ul { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; }
+  /* A row that scrolls clips what is drawn outside its box; room for the focus ring (its width plus its 2-pixel offset) on every side
+     keeps the ring of a focused link whole, and the equal negative margin keeps the row where it stood. */
+  .nav ul { padding: calc(var(--focus-w) + 2px); margin: calc(-1 * (var(--focus-w) + 2px)); }
   .nav li { flex: 0 0 auto; }
   /* A centered row that is wider than the screen would push its first link off the left edge, where no swipe reaches it;
      "safe" centers the row only while it fits and starts it at the left edge when it does not. */
   body[data-nav="top-centered"] .nav ul { justify-content: safe center; }
-  /* The gaps between the headline, the lead text, and the buttons tighten one step on a phone. */
-  .actions { margin-top: var(--space-5); }
+  /* The gaps between the headline, the lead text, and the buttons tighten one step on a phone; the close-up of the buttons, a card
+     narrower than a phone, keeps its own gaps. */
+  :where(body:not([data-focus="buttons"])) .actions { margin-top: var(--space-5); }
   body[data-nav="top-centered"] .nav { padding-block-start: var(--space-3); }
-  body[data-hero="statement"] .hero-sub { margin-top: var(--space-6); padding-top: var(--space-5); }
+  body[data-hero="statement"]:not([data-focus="buttons"]) .hero-sub { margin-top: var(--space-6); padding-top: var(--space-5); }
 `;
 
 /**

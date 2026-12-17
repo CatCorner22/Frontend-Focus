@@ -659,4 +659,47 @@ describe('The first screen on a phone', () => {
     }
     expect(cut).toEqual([]);
   });
+
+  it('draws the whole focus ring of a menu link inside the sideways-scrolling row at 375 pixels wide', async () => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    const clipped: string[] = [];
+    try {
+      for (const design of designs) {
+        await show(mockup(design.params, 'top'));
+        // A row that scrolls sideways clips whatever is drawn outside its own box, the outline of a focused link included.
+        const short = await page.evaluate(() => {
+          const row = document.querySelector<HTMLElement>('.nav ul');
+          const link = document.querySelector<HTMLElement>('.nav li a');
+          if (row === null || link === null || getComputedStyle(row).overflowX === 'visible') return 0;
+          link.focus();
+          const style = getComputedStyle(link);
+          const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+          const r = row.getBoundingClientRect();
+          const a = link.getBoundingClientRect();
+          return Math.max(0, r.left - (a.left - ring), r.top - (a.top - ring), a.bottom + ring - r.bottom);
+        });
+        if (short > 0.5) clipped.push(`${design.label}: ${short.toFixed(1)} px of the ring cut off`);
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    expect(clipped).toEqual([]);
+  });
+
+  it('leaves the close-up of the buttons as it was: the phone rules do not reach it', async () => {
+    const statement = DIRECTIONS.filter((d) => d.params.hero === 'statement');
+    expect(statement.length).toBeGreaterThan(0);
+    const moved: string[] = [];
+    try {
+      for (const d of statement) for (const width of [290, 700]) {
+        await page.setViewportSize({ width, height: 400 });
+        await show(mockup(d.params, 'buttons'));
+        const gaps = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.hero-sub')!); return `${s.marginTop} ${s.paddingTop}`; });
+        if (gaps !== '0px 0px') moved.push(`${d.id} at ${String(width)} px: ${gaps}`);
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    expect(moved).toEqual([]);
+  });
 });
