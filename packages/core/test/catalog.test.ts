@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CONFLICT_RULES, CONFLICT_TESTS, DEFAULT_PARAMS, DIRECTION_GROUPS, DIRECTIONS, EVIDENCE_GRADES, FONTS, HARMONY_FIXES, HARMONY_RULES, NOT_CHECKED, PAIRS, PARAM_KEYS, RULES, SOURCE_BASES, STEPS,
+  CONFLICT_RULES, CONFLICT_TESTS, DEFAULT_PARAMS, DIRECTION_GROUPS, DIRECTIONS, EVIDENCE_GRADES, FONTS, HARMONY_FIXES, HARMONY_RULES, NOT_CHECKED, PAIRS, PARAM_KEYS, SOURCE_BASES, STEPS,
   MOCKUP_OVERLAYS, OVERLAYS, CRAFT_RULES, RESEARCH_RULES, SKINS, SMALL_BUSINESS_CSS, assertKnownParams, luminanceRgb, skinFits, findOverlay, researchReport, craftReport, craftSheet, renderSmallBusiness, SAMPLE_CONTENT, closerOptions, conflicts, createProject, deriveTokens, findSkin, skinParams, skinsOf, describeDesign, designDistance, findDirection, findStep, generateDirections, harmonize, resolvePatch,
   CITED_NAMES, tradeWordsOutsideBrackets, vaguePhrasesIn,
   type DesignParams, type SourceRef,
 } from '../src/index.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { allStrings, repoFileExists, repoPath } from './helpers.js';
+
+const RULES = [...CONFLICT_RULES, ...HARMONY_RULES];
 
 const isDate = (s: unknown): boolean => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 
@@ -704,8 +706,8 @@ describe('Craft rules: the fine details that the Studio adds by itself (SPEC.md 
   const tokens = (params: DesignParams) => deriveTokens(params, 'advise').css;
 
   it('has craft rules, each a complete record in plain words with an exact instruction, a source, an evidence grade, and a date', () => {
-    // The twelve, by name: a rule cannot leave or join the list without a change of this line (finding T6-13).
-    expect(CRAFT_RULES.map((r) => r.id)).toEqual(['steady-numerals', 'even-lines', 'press-gives', 'focus-ring', 'less-motion', 'short-moves', 'hover-with-a-pointer', 'nested-corners', 'clear-underlines', 'matching-controls', 'own-selection', 'long-words']);
+    // The fifteen, by name: a rule cannot leave or join the list without a change of this line (finding T6-13).
+    expect(CRAFT_RULES.map((r) => r.id)).toEqual(['steady-numerals', 'even-lines', 'press-gives', 'focus-ring', 'less-motion', 'short-moves', 'hover-with-a-pointer', 'nested-corners', 'clear-underlines', 'matching-controls', 'own-selection', 'long-words', 'forced-colors', 'more-contrast', 'print-ready']);
     expect(new Set(CRAFT_RULES.map((r) => r.id)).size).toBe(CRAFT_RULES.length);
     expect(new Set(CRAFT_RULES.map((r) => r.name)).size).toBe(CRAFT_RULES.length);
     for (const rule of CRAFT_RULES) {
@@ -853,9 +855,10 @@ describe('Craft rules: the fine details that the Studio adds by itself (SPEC.md 
     expect(rule('focus-ring').sources[0]!.text).toMatch(/this Studio’s own/);
     expect(rule('nested-corners').sources[0]!.text).toMatch(/this Studio’s own/);
     expect(rule('matching-controls').sources[0]!.basis).toBe('read');
-    // Three rules rest on the Studio's own judgment alone, and the report says which.
+    // Six rules rest on the Studio's own judgment alone, and the report says which: three of the first twelve and the three for
+    // the computer's own settings (added on 2026-12-11).
     const own = craftReport(DEFAULT_PARAMS, tokens(DEFAULT_PARAMS)).filter((line) => line.ownJudgment).map((line) => line.rule.id);
-    expect(own).toEqual(['clear-underlines', 'own-selection', 'long-words']);
+    expect(own).toEqual(['clear-underlines', 'own-selection', 'long-words', 'forced-colors', 'more-contrast', 'print-ready']);
   });
 });
 

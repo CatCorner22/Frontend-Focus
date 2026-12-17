@@ -1,0 +1,14 @@
+The four photographs are placeholders (SVG files in images/ drawn in the design's colors, with a "Your photo" label); the owner must replace them with real photographs and rewrite each alt text to describe the real picture.
+The alt texts ("Placeholder for a photograph of ...") describe the placeholders, not the photographs to come.
+The facts band words are my placeholders in place of the sample dental words: "6 days / open each week" (from the owner's hours Tue-Sun), "30 hours / of rising for each sourdough" and "6 p.m. / order by then for the next morning" (both taken from the owner's own sentences); the owner must confirm them.
+The menu words "Bread", "Prices", "About", "Order" are my placeholders in place of the sample menu words; they point to sections of this one page.
+The sample price row "Urgent visit $88" is left out; the other three prices are the owner's.
+The three "About ..." bread links point to /bread/country-sourdough/, /bread/seeded-rye/ and /bread/morning-buns/, pages that do not exist yet.
+The form posts to /order, an address the owner must still create; until then sending shows the "could not be sent" message.
+The sentence "Please fill in all three fields." and every error, status and notice sentence except the mockup's own ("This number is too short...", "Your request was sent. We call you back today.") are my wording.
+The hero photograph is hidden below 860 px wide, as in the mockup.
+The notice sits at the bottom right of the window (full width on a phone) and stays until closed.
+The brand link carries aria-current="page" as the link to the open page; the section links carry none.
+The look of the page was compared with mockup.html by eye at 1280 px and 375 px: it matches except for the line break of the headline and the changed placeholder words.
+The notice box (card color on the page color, no shadow) stands apart from the page only faintly; a person should judge whether it is noticed.
+The look of hover and pressed states, text over photographs, and screen reader reading were not judged; a person must check them.

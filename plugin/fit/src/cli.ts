@@ -1,12 +1,12 @@
 // The command line of the Fit check:  node plugin/fit/src/cli.ts <build.html> <folder of the Vision's files> <result folder>
 // Status 0: no deviation in the measures that count. Status 1: at least one deviation, or something that could not be measured in them.
 // Status 2: the program refused, and it wrote no receipt.
-import { closeSync, constants, lstatSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { closeSync, constants, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { FitError, bounded, fit } from './fit.ts';
 import { READ_FILES } from './vision.ts';
 
-const USAGE = 'Usage: node plugin/fit/src/cli.ts [--run-scripts] [--round <0 to 3>] [--judged <file>] <build.html> <folder of the Vision files> <result folder>';
+const USAGE = 'Usage: node plugin/fit/src/cli.ts [--run-scripts] [--with-folder] [--round <0 to 3>] [--judged <file>] <build.html> <folder of the Vision files> <result folder>';
 const RESULT_FILES = ['receipt.json', 'RECEIPT.md'] as const;
 
 /** The program never writes through a symbolic link: a result folder from another place could point a link at a file that it must not replace. */
@@ -62,15 +62,48 @@ function readText(path: string, what: string): string {
   }
 }
 
+/** The most files and bytes that `--with-folder` reads; a larger folder is refused, so that a stray folder cannot fill the memory. */
+const FOLDER_MAX_FILES = 2000;
+const FOLDER_MAX_BYTES = 200 * 1024 * 1024;
+
+/**
+ * Every file below the build's folder, by its name relative to the folder, written with `/` (decision D90). The walk follows no
+ * link, to a file or to a folder: a link could lead outside the folder, so it is named in the receipt and not read. Folders whose
+ * names begin with a dot (`.git` and the like) and `node_modules` are not walked; a site does not serve them.
+ */
+function readSiteFolder(root: string): { files: Map<string, Uint8Array>; skipped: string[] } {
+  const files = new Map<string, Uint8Array>();
+  const skipped: string[] = [];
+  let bytes = 0;
+  const walk = (dir: string, prefix: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const name = `${prefix}${entry.name}`;
+      if (entry.isSymbolicLink()) skipped.push(name);
+      else if (entry.isDirectory()) {
+        if (!entry.name.startsWith('.') && entry.name !== 'node_modules') walk(join(dir, entry.name), `${name}/`);
+      } else if (entry.isFile()) {
+        const body = readFileSync(join(dir, entry.name));
+        bytes += body.length;
+        if (files.size >= FOLDER_MAX_FILES || bytes > FOLDER_MAX_BYTES) throw new FitError(`The build's folder holds more than ${String(FOLDER_MAX_FILES)} files or ${String(FOLDER_MAX_BYTES / 1024 / 1024)} MB; the program did not check. Check a folder that holds only the site.`);
+        files.set(name, new Uint8Array(body));
+      }
+    }
+  };
+  walk(root, '');
+  return { files, skipped };
+}
+
 async function main(args: string[]): Promise<number> {
   const rest: string[] = [];
   let runScripts = false;
+  let withFolder = false;
   let repairRound = 0;
   let roundGiven = false;
   let judgedPath: string | undefined;
   for (let at = 0; at < args.length; at++) {
     const arg = args[at] ?? '';
     if (arg === '--run-scripts') runScripts = true;
+    else if (arg === '--with-folder') withFolder = true;
     else if (arg === '--round') {
       if (roundGiven) throw new FitError(USAGE);
       roundGiven = true;
@@ -109,7 +142,8 @@ async function main(args: string[]): Promise<number> {
   }
   // A machine whose installed browser differs from the one that Playwright expects names its browser here.
   const launch = process.env['PW_CHROMIUM'] ? { executablePath: process.env['PW_CHROMIUM'] } : {};
-  const { receipt, markdown, status } = await fit({ files, html, launch, runScripts, repairRound, judged });
+  const site = withFolder ? readSiteFolder(dirname(resolve(buildPath))) : undefined;
+  const { receipt, markdown, status } = await fit({ files, html, launch, runScripts, repairRound, judged, ...(site ? { siteFiles: site.files, siteSkipped: site.skipped } : {}) });
   mkdirSync(resolve(outFolder), { recursive: true });
   refuseLinks(resolve(outFolder));
   writeNoFollow(join(resolve(outFolder), 'receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`);

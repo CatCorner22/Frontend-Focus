@@ -1,0 +1,79 @@
+/* The design of one Frontend Focus project, under the names that the shadcn component library reads. Fingerprint: ede4b20f.
+   Put these two blocks where the project keeps the library's theme (its main style sheet), in place of the library's own values.
+   tokens.css holds every value of the design under the design's own names; this file holds the part that the library has names for.
+
+   The design is a light page and has one set of colors. The dark name holds the same values as the light one, so that
+   the page looks the same whichever of the two the library switches on.
+   --radius is the rounding of boxes. The design rounds buttons and fields by --radius-control in tokens.css; give them that.
+   --destructive: the design draws an error in the color of the text, with a mark and words, and never by color alone.
+   --chart-1 to --chart-5: the design has no palette for charts. These are five of its own colors; a chart needs a palette
+   that a person has looked at. */
+:root {
+  --radius: 9px;
+  --background: #f5fdf6;
+  --foreground: #08140a;
+  --card: #ffffff;
+  --card-foreground: #08140a;
+  --popover: #ffffff;
+  --popover-foreground: #08140a;
+  --primary: #f27700;
+  --primary-foreground: #160d07;
+  --secondary: #e9f3eb;
+  --secondary-foreground: #08140a;
+  --muted: #e9f3eb;
+  --muted-foreground: #4d5c50;
+  --accent: #ffe8da;
+  --accent-foreground: #08140a;
+  --destructive: #08140a;
+  --border: rgb(8 20 10 / 0.149);
+  --input: #637166;
+  --ring: #e57000;
+  --chart-1: #f27700;
+  --chart-2: #f27700;
+  --chart-3: #4d5c50;
+  --chart-4: #637166;
+  --chart-5: #08140a;
+  --sidebar: #e9f3eb;
+  --sidebar-foreground: #08140a;
+  --sidebar-primary: #f27700;
+  --sidebar-primary-foreground: #160d07;
+  --sidebar-accent: #ffe8da;
+  --sidebar-accent-foreground: #08140a;
+  --sidebar-border: rgb(8 20 10 / 0.149);
+  --sidebar-ring: #e57000;
+}
+
+.dark {
+  --radius: 9px;
+  --background: #f5fdf6;
+  --foreground: #08140a;
+  --card: #ffffff;
+  --card-foreground: #08140a;
+  --popover: #ffffff;
+  --popover-foreground: #08140a;
+  --primary: #f27700;
+  --primary-foreground: #160d07;
+  --secondary: #e9f3eb;
+  --secondary-foreground: #08140a;
+  --muted: #e9f3eb;
+  --muted-foreground: #4d5c50;
+  --accent: #ffe8da;
+  --accent-foreground: #08140a;
+  --destructive: #08140a;
+  --border: rgb(8 20 10 / 0.149);
+  --input: #637166;
+  --ring: #e57000;
+  --chart-1: #f27700;
+  --chart-2: #f27700;
+  --chart-3: #4d5c50;
+  --chart-4: #637166;
+  --chart-5: #08140a;
+  --sidebar: #e9f3eb;
+  --sidebar-foreground: #08140a;
+  --sidebar-primary: #f27700;
+  --sidebar-primary-foreground: #160d07;
+  --sidebar-accent: #ffe8da;
+  --sidebar-accent-foreground: #08140a;
+  --sidebar-border: rgb(8 20 10 / 0.149);
+  --sidebar-ring: #e57000;
+}

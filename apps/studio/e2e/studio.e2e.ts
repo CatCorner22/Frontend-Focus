@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { CITED_NAMES, CRAFT_RULES, DIRECTIONS, FONTS, LIST_LIMITS, OVERLAYS, RESEARCH_RULES, SAMPLE_CONTENT, STEPS, applyDirection, craftReport, createProject, deriveTokens, findSkin, VISION_FILES, pick, researchReport, setOverlay, setReason, skinParams, skinsOf, tradeWordsOutsideBrackets, tune, vaguePhrasesIn, writeVision, type Project } from '@refraction/core';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
+import { chromium, firefox, webkit, type Browser, type BrowserContext, type Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 const pageUrl = new URL('../dist/artifact/local-test.html', import.meta.url).href;
@@ -21,7 +21,10 @@ const LOCAL_BROWSER = process.env['PW_CHROMIUM'] ? { executablePath: process.env
 let browser: Browser;
 beforeAll(async () => {
   writeFileSync(fileURLToPath(blankUrl), '<!doctype html><title>Blank page for tests</title>');
-  browser = await chromium.launch(LOCAL_BROWSER);
+  // PW_BROWSER=firefox or webkit runs this file in another engine (decision D87); CI and the default stay on Chromium. Opened as a file,
+  // WebKit does not share storage between two tabs, so the tests of two tabs need the page served over http there.
+  const engine = process.env['PW_BROWSER'];
+  browser = engine === 'firefox' ? await firefox.launch() : engine === 'webkit' ? await webkit.launch() : await chromium.launch(LOCAL_BROWSER);
 });
 afterAll(async () => {
   await browser.close();
@@ -272,6 +275,8 @@ describe('Studio: first screen', () => {
     expect(intro).toContain('how a website looks and feels');
     expect(intro).toContain(`${STEPS.length} short Steps`);
     expect(intro).toContain('made-up dental practice');
+    // Finding XB-02 and review finding FTU2-05: the person learns the one-tab advice before a second tab can lose their work.
+    expect(intro).toContain('Keep the Studio open in one tab at a time');
     expect(await page.locator('.save-state').innerText()).toBe('Nothing to save yet');
     expect(errors).toEqual([]);
     expect(requests).toEqual([]);
@@ -3203,6 +3208,35 @@ describe('Studio: a Direction of the owner’s own (SPEC.md section 2.3; docs/re
     await context.close();
   });
 
+  it('keeps the card of a Direction that another tab removed, marked, when this window gets the focus, and says why (finding XB-01)', async () => {
+    const { context, page } = await twoKept('Removed elsewhere');
+    const other = await context.newPage();
+    await other.goto(`${pageUrl}#directions`);
+    await page.goto(`${pageUrl}#directions`);
+    await ownCard(page, 'First of mine').waitFor();
+    await ownCard(other, 'First of mine').getByRole('button', { name: 'Remove' }).click();
+    await other.getByRole('dialog').getByRole('button', { name: 'Yes, remove it for good' }).click();
+    await expect.poll(async () => (await ownStored(other)).map((d) => d.name)).toEqual(['Second of mine']);
+    // A click into this window can bring its focus with it (Firefox, two windows side by side). The card must not vanish under
+    // the pointer: it stays, marked, its start button is off, and the screen says what another tab removed.
+    await page.evaluate(() => window.dispatchEvent(new FocusEvent('focus')));
+    await expect.poll(() => page.locator('.banner:not(.hold)').innerText()).toContain('Your own Direction “First of mine” was removed in another tab or window.');
+    expect(await page.locator('#group-own .direction h3').allInnerTexts()).toEqual(['First of mine', 'Second of mine']);
+    expect(await ownCard(page, 'First of mine').locator('.own-gone').innerText()).toContain('Removed in another tab or window.');
+    expect(await ownCard(page, 'First of mine').getByRole('button', { name: 'Start from First of mine' }).isDisabled()).toBe(true);
+    expect(await ownCard(page, 'Second of mine').locator('.own-gone').count()).toBe(0);
+    // A second focus does not say it again.
+    await page.evaluate(() => window.dispatchEvent(new FocusEvent('focus')));
+    expect(await page.locator('#group-own .direction h3').allInnerTexts()).toEqual(['First of mine', 'Second of mine']);
+    // An action on the marked card does nothing, says why, and the list then shows what storage holds.
+    await ownCard(page, 'First of mine').getByRole('button', { name: 'Rename' }).click();
+    await page.getByLabel('New name for “First of mine”').fill('Too late');
+    await page.getByRole('button', { name: 'Save the name' }).click();
+    expect(await page.locator('.banner:not(.hold)').innerText()).toContain('That Direction is no longer here: it was removed in another tab or window.');
+    await expect.poll(() => page.locator('#group-own .direction h3').allInnerTexts()).toEqual(['Second of mine']);
+    await context.close();
+  });
+
   it('adds only inert text from a file whose entries carry markup, script, extra parts, and signs that change the direction of writing', async () => {
     const { context, page, errors, requests } = await summary('Hostile file');
     let dialogs = 0;
@@ -3570,9 +3604,11 @@ describe('Studio: the screens say what is true today, where the owner looks (SPE
     await page.waitForSelector('#vision');
     const words = await page.locator('#vision').innerText();
     expect(words).not.toContain('You have not picked a Direction');
-    for (const part of ['The Vision has all seven of its files', 'security', 'found by search', 'speed', 'people with disabilities', 'no program checks the rest', 'structured data for your business', 'how an Overlay opens and closes', 'every page but the home page', 'section 7', 'section 8', 'section 6', 'Put the seven files into one folder']) expect(words, part).toContain(part);
+    for (const part of ['The Vision has all seven of its files', 'security', 'found by search', 'speed', 'people with disabilities', 'no program checks the rest', 'structured data for your business', 'every page but the home page', 'section 7', 'section 8', 'section 6', 'section 9, the component sheet', 'how each Overlay opens and closes', 'Put the seven files into one folder']) expect(words, part).toContain(part);
     // Since feature F034 the Fit check measures some Floors; the Summary no longer says that no program checks one (finding RV-04).
     expect(words).not.toContain('No program checks a Floor yet');
+    // Since decision D86 section 9 says how an Overlay opens and closes; the list of what the Vision leaves out no longer names it (finding FTU2-01).
+    expect(words).not.toMatch(/leaves out:[^.]*how an Overlay opens/);
     expect(words).not.toMatch(/the font files themselves|says the same|two more files|one download that holds/);
     // The message for a file stands in that file's own entry, not under the last one.
     const entry = (name: string) => page.locator('#vision .vision-files > li', { has: page.getByRole('button', { name: `Download ${name}`, exact: true }) });
