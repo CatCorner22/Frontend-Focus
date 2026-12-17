@@ -141,6 +141,28 @@ const pad2 = (n: number): string => String(n).padStart(2, '0');
 const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
 /**
+ * The phone rules for the customer's first screen (SPEC.md section 2.35; decision D96): below 600 pixels of width they keep the main
+ * button within the first 600 pixels. Kept apart, inside the phone block of the style sheet, so that a stored build trial, which
+ * predates them, can name exactly what was added since (plugin/fit/e2e/trial.e2e.ts).
+ */
+export const PHONE_FIRST_SCREEN_CSS = `  /* The customer's first screen (SPEC.md section 2.35): on a phone the space above the headline is capped, so that the main
+     button stands within the first 600 pixels. Before, a spacious design spent up to 140 pixels there and pushed the hero's button to
+     616 to 825 pixels in 36 of 39 designs (measured 2026-12-17). */
+  .hero { padding-block-start: min(calc(var(--section-gap) * 0.85), var(--space-8)); }
+  /* The links of the top bar stay in one row that scrolls sideways, instead of wrapping into up to three rows of 44 pixels. */
+  .nav nav { min-width: 0; max-width: 100%; }
+  .nav ul { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; }
+  .nav li { flex: 0 0 auto; }
+  /* A centered row that is wider than the screen would push its first link off the left edge, where no swipe reaches it;
+     "safe" centers the row only while it fits and starts it at the left edge when it does not. */
+  body[data-nav="top-centered"] .nav ul { justify-content: safe center; }
+  /* The gaps between the headline, the lead text, and the buttons tighten one step on a phone. */
+  .actions { margin-top: var(--space-5); }
+  body[data-nav="top-centered"] .nav { padding-block-start: var(--space-3); }
+  body[data-hero="statement"] .hero-sub { margin-top: var(--space-6); padding-top: var(--space-5); }
+`;
+
+/**
  * The rules for three modes of the person's computer (added 2026-12-11 under decision D84): a contrast theme, a request
  * for more contrast, and print. They sit at the end of the style sheet. Kept apart so that a stored build trial, which
  * predates them, can name exactly what was added since (plugin/fit/e2e/trial.e2e.ts).
@@ -521,7 +543,7 @@ body[data-focus="fees"] .fees { margin-top: 0; }
 @media (max-width: 599px) {
   .wrap { padding-inline: var(--space-5); }
   .actions .btn { width: 100%; }
-}
+${PHONE_FIRST_SCREEN_CSS}}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 ${MODE_CSS}`;
 

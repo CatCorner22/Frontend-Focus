@@ -107,6 +107,12 @@ A fresh session reads this file to learn where the project stands. Update it aft
 ## Build log (verified build loop; newest entry first)
 
 - Date: 2026-12-17
+- Feature worked on (ID): F044, the main button on the first screen of a phone (decision D96; SPEC.md section 2.35)
+- Result: built on a branch as a draft pull request; not merged. F044 keeps `passes: false` until the owner merges it.
+- Tests first: the new test "The first screen on a phone" in `apps/studio/e2e/visual.e2e.ts` failed before the change: 36 of 39 designs put the hero's main button at 616 to 825 pixels at 375 by 667 pixels. Each step of the repair was measured: capping the space above the headline left 20 designs late, keeping the top bar's links in one row left 9, counting the main button that a design also carries in its top bar left 3, and tightening the gaps above the buttons left none. The first picture after the repair showed a fault of the repair itself: a centered row of menu links wider than the screen pushed its first link off the left edge, where no swipe reaches it. A second test ("keeps every link of the top bar within reach", with the longest menu words) failed in 10 designs, at -282 to -330 pixels, and passes since the centered row uses `safe center`.
+- Evidence: see the pull request for the commands and their output (`npm run check`; `npm run e2e`). The stored Mockup snapshots of `packages/core/test/vision.test.ts` were written again; their difference is the new phone rules only. The stored build trials keep their Mockup; `trial.e2e.ts` names the new rules (`PHONE_FIRST_SCREEN_CSS`) as a fourth exception, as decision D85 did for the mode rules, and passes 18 of 18. The trial build's headline moved from 354 to 192 pixels and its main button from 697 to 521.
+
+- Date: 2026-12-17
 - Work: the stored receipts of build trials 001, 002, and 003 (`receipt.json` and `RECEIPT.md`) written again by the Fit check, at the owner's word ("Proceed"). F040 (decision D81) added the words "and not the very color of what lies behind it" to the Content measure's note, and the stored receipts still held the older note, so the byte-for-byte test of `trial.e2e.ts` failed 3 times.
 - What changed, and only that: one line in each of the 6 files, the Content note, with exactly those added words. No status, deviation, count, or measure changed; the stored pages and Vision files are untouched.
 - Evidence: `trial.e2e.ts` passes 18 of 18 (15 of 18 before); `npm run check` passes 402 of 402.

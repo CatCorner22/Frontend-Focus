@@ -532,6 +532,13 @@ The Vision's section 7 holds the Floors (section 2.18). Until now no program che
 - What it never does: it repeats no text of the page or of the Brief in the report; the rows carry the fixed names "business name", "headline", and "primary action".
 - How to test it end to end: `plugin/fit/test/taste.test.ts` (chosen tells, the report's count and rows, the first-screen table and its "not found" row) and `plugin/fit/e2e/taste.e2e.ts` under "with the Vision" (the trial build's three texts read at 375 pixels, a primary action pushed below the first screen, a default typeface forced on the page and not chosen by the Vision, and a folder without a Vision refused with status 2).
 
+### 2.35 The customer's first screen on a phone: the main button stands within the first 600 pixels (2026-12-17; decision D96)
+
+- Why: the taste reading of 2026-12-10 (section 2.34) found the primary action of the Studio's own trial build at 697 pixels on a phone 375 pixels wide, below the first screen. A measurement on 2026-12-17 found the cause in the Mockup, not in the build: at 375 pixels the main button of the hero stood at 616 to 825 pixels in 36 of 39 designs (the plain start and every Direction). Three things pushed it down: the space above the headline (up to 140 pixels in a spacious design), the links of the top bar wrapping into up to three rows of 44 pixels, and the gaps between the headline, the lead text, and the buttons.
+- What the system does: below 600 pixels of width only, the Mockup caps the space above the headline at the smaller of 85 percent of the section gap and `--space-8`; keeps the links of the top bar in one row that scrolls sideways (a centered row stays centered only while it fits, so that its first link never stands off the left edge); and tightens the gaps above the buttons by one step. Typefaces, sizes, colors, the order of the content, and every width of 600 pixels or more stay as they were.
+- The trade-off, said plainly: on a phone a visitor reaches the later links of the top bar by swiping the row sideways instead of seeing them all at once.
+- How to test it end to end: `apps/studio/e2e/visual.e2e.ts`, "The first screen on a phone": at 375 by 667 pixels, the first main button (in the hero, or in the top bar of a design that carries it there) of the plain start and of every Direction stands above 600 pixels. A second test there, "keeps every link of the top bar within reach", gives every design the longest menu words and checks that no link starts left of the screen. The stored pictures of the visual tests (taken at 1,280 pixels) do not change.
+
 ## 3. Out of scope
 
 - For the Direction Creator: sharing with other people; a Direction written by an AI inside the Studio; Skins for own Directions; new Options.

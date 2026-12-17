@@ -612,3 +612,51 @@ describe('Contrast: what the browser itself draws (finding T3-01)', () => {
     expect(result.passing).toBeGreaterThan(10000);
   }, 120000);
 });
+
+// The customer's first screen (SPEC.md section 2.35): a phone shows roughly 550 to 750 pixels before the visitor scrolls. The taste
+// reading of 2026-12-10 found the trial project's main button at 697 pixels on a phone 375 pixels wide, below the first screen.
+describe('The first screen on a phone', () => {
+  const FIRST_SCREEN = 600;
+  const designs = [{ label: 'plain start', params: DEFAULT_PARAMS }, ...DIRECTIONS.map((d) => ({ label: d.id, params: d.params }))];
+
+  it('puts the main button of the start and of every Direction within the first 600 pixels at 375 pixels wide', async () => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    const late: string[] = [];
+    try {
+      for (const design of designs) {
+        await show(mockup(design.params, 'top'));
+        const top = await page.evaluate(() => {
+          // The first place where the main button is drawn: the hero, or the top bar of a design that carries it there too.
+          const tops = [...document.querySelectorAll<HTMLElement>('.site-header .btn-primary, .hero .btn-primary')].filter((el) => el.getBoundingClientRect().height > 0).map((el) => el.getBoundingClientRect().top + scrollY);
+          return tops.length > 0 ? Math.round(Math.min(...tops)) : null;
+        });
+        if (top === null || top >= FIRST_SCREEN) late.push(`${design.label}: ${top === null ? 'no main button' : `${String(top)} px`}`);
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    expect(late).toEqual([]);
+  });
+
+  it('keeps every link of the top bar within reach: with the longest menu words, none starts left of the screen at 375 pixels wide', async () => {
+    // The longest menu words make the row wider than the screen in every design, which is when a centered row can lose its first link.
+    let longMenu: { content: SiteContent } = { content: SAMPLE_CONTENT };
+    longMenu.content.nav.forEach((_, index) => { longMenu = setNavWord(longMenu, index, 'Clear words about the work'.slice(0, NAV_WORD_MAX)); });
+    await page.setViewportSize({ width: 375, height: 667 });
+    const cut: string[] = [];
+    try {
+      for (const design of designs) {
+        await show(mockup(design.params, 'top', longMenu.content));
+        // A link that starts left of the screen while its row is scrolled to the start can never be reached by a swipe.
+        const left = await page.evaluate(() => {
+          const lefts = [...document.querySelectorAll<HTMLElement>('.nav li')].filter((el) => el.getBoundingClientRect().height > 0).map((el) => el.getBoundingClientRect().left);
+          return lefts.length > 0 ? Math.round(Math.min(...lefts)) : 0;
+        });
+        if (left < 0) cut.push(`${design.label}: first link at ${String(left)} px`);
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    expect(cut).toEqual([]);
+  });
+});
