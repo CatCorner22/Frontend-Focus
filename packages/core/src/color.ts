@@ -39,11 +39,6 @@ function oklchToLinearRgb({ l, c, h }: Oklch): Rgb {
 
 const inGamut = (c: Rgb): boolean => [c.r, c.g, c.b].every((v) => v >= -0.0005 && v <= 1.0005);
 
-/** True when ordinary (sRGB) screens can show the color without clipping. */
-export function isInGamut(color: Oklch): boolean {
-  return inGamut(oklchToLinearRgb(color));
-}
-
 const encode = (v: number): number => {
   const x = clamp01(v);
   return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
@@ -174,17 +169,6 @@ export function luminanceRgb(c: Rgb): number {
 
 const ratio = (la: number, lb: number): number => (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 
-/** Contrast of `fg`, drawn at `alpha` over `bg`, against that same `bg`. This is what the eye gets from translucent text. */
-export function contrastOver(fg: Oklch, alpha: number, bg: Oklch): number {
-  if (alpha >= 1) return contrast(fg, bg);
-  return ratio(luminanceRgb(rgbOver(fg, alpha, bg)), luminance(bg));
-}
-
-/** Contrast of opaque `fg` against a backdrop made of `wash` at `alpha` over `bg` (for example text over a highlighter stroke). */
-export function contrastOnWash(fg: Oklch, wash: Oklch, alpha: number, bg: Oklch): number {
-  return ratio(luminance(fg), luminanceRgb(rgbOver(wash, alpha, bg)));
-}
-
 const quantize = (v: number): number => Math.round(clamp01(v) * 255) / 255;
 /** The sRGB channels of a color as it is written to the page: each channel is one of 256 steps. */
 function emittedRgb(color: Oklch): Rgb {
@@ -208,7 +192,8 @@ function worstBlend(blend: Rgb, againstLuminance: number): Rgb {
 }
 
 /**
- * As `contrastOver`, but measured on the colors as they are written to the page (finding T2-01, corrected by T3-01).
+ * Contrast of `fg`, drawn at `alpha` over `bg`, against that same `bg` (what the eye gets from translucent text), measured on
+ * the colors as they are written to the page (finding T2-01, corrected by T3-01).
  * Two solid colors: the exact figure, because the page receives exactly these colors.
  * A see-through color over a background: the figure for the worst blend that a browser may draw (see `worstBlend`).
  * Every pass-or-fail decision uses this measure.
@@ -219,7 +204,10 @@ export function contrastOverEmitted(fg: Oklch, alpha: number, bg: Oklch): number
   return ratio(luminanceRgb(worstBlend(mixRgb(emittedRgb(fg), alpha, emittedRgb(bg)), back)), back);
 }
 
-/** As `contrastOnWash`, measured on the colors as they are written to the page, with the worst blend for the see-through layer. */
+/**
+ * Contrast of opaque `fg` against a backdrop made of `wash` at `alpha` over `bg` (for example text over a highlighter stroke),
+ * measured on the colors as they are written to the page, with the worst blend for the see-through layer.
+ */
 export function contrastOnWashEmitted(fg: Oklch, wash: Oklch, alpha: number, bg: Oklch): number {
   const front = luminanceRgb(emittedRgb(fg));
   return ratio(front, luminanceRgb(worstBlend(mixRgb(emittedRgb(wash), alpha, emittedRgb(bg)), front)));

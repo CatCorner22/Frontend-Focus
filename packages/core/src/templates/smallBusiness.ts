@@ -95,8 +95,6 @@ export const MOCKUP_FOCUSES = ['top', 'facts', 'services', 'fees', 'about', 'con
  * markup; a unit test holds it equal to the Catalog's Overlays.
  */
 export const MOCKUP_OVERLAYS = ['tooltip', 'confirm', 'notice', 'field-error', 'loading', 'sticky-call'] as const;
-/** The two close-ups: one part of the page and nothing else. They serve the small pictures on a card; the others are regions of the page. */
-export const MOCKUP_CLOSE_UPS = ['buttons', 'box'] as const;
 export type MockupFocus = (typeof MOCKUP_FOCUSES)[number];
 
 export interface MockupInput {
