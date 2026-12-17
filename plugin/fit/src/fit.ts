@@ -29,6 +29,14 @@ export interface FitInput {
   repairRound?: number;
   /** Lines that a model wrote about its own work, one judgment each. They enter the receipt apart, as quoted data. */
   judged?: readonly string[];
+  /**
+   * The files of the build's own folder, by their names relative to that folder, written with `/` (decision D90). When given, a
+   * request for the page's own site is answered from this map: `/page/<name>` and `/<name>` both look up `<name>`. Only names in the
+   * map are served; the program reads no path at request time. Without it, every request is stopped, as for a page of one file.
+   */
+  siteFiles?: ReadonlyMap<string, Uint8Array>;
+  /** Names in the build's folder that the command line did not read, because each is a link (shown in the receipt). */
+  siteSkipped?: readonly string[];
 }
 
 export interface FitResult {
@@ -162,7 +170,7 @@ async function readInOwnWorld<T>(page: Page, read: () => T): Promise<T> {
  * relative addresses resolve as on the site, and so that the program's own world exists before the page's first script and can see
  * the page replace itself (campaign A2, finding J-4). Nothing leaves the machine: every request is written down and stopped.
  */
-async function readAt(browser: Browser, html: string, reading: (typeof READINGS)[number], ms: number, runScripts: boolean): Promise<Pass[]> {
+async function readAt(browser: Browser, html: string, reading: (typeof READINGS)[number], ms: number, runScripts: boolean, siteFiles?: ReadonlyMap<string, Uint8Array>): Promise<Pass[]> {
   const { width, motion } = reading;
   const base = motion === 'reduce' ? `${String(width)} pixels` : `${String(width)} pixels, motion allowed`;
   const context = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 1, reducedMotion: motion === 'reduce' ? 'reduce' : 'no-preference', javaScriptEnabled: runScripts, serviceWorkers: 'block', proxy: DEAD_PROXY });
@@ -181,8 +189,14 @@ async function readAt(browser: Browser, html: string, reading: (typeof READINGS)
         await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
         return;
       }
-      if (new URL(url).origin === site) own.push(new URL(url).pathname + new URL(url).search);
-      else requests.push(url);
+      if (new URL(url).origin === site) {
+        const body = siteFiles === undefined ? undefined : siteFiles.get(folderName(new URL(url).pathname));
+        if (body !== undefined) {
+          await route.fulfill({ status: 200, contentType: typeOf(new URL(url).pathname), body: Buffer.from(body) });
+          return;
+        }
+        own.push(new URL(url).pathname + new URL(url).search);
+      } else requests.push(url);
       await route.abort();
     });
     // A WebSocket passes no ordinary route; it has a block of its own that lists it and closes it without connecting.
@@ -275,8 +289,45 @@ function measureOf(id: string, title: string, note: string, deviations: string[]
   return { id, title, deviations: sorted.length, notMeasured, items: sorted.slice(0, LISTED), more: Math.max(0, sorted.length - LISTED), note, informationHead, information: info.slice(0, INFORMATION_LISTED), informationMore: Math.max(0, info.length - INFORMATION_LISTED) };
 }
 
+/** The line on typefaces when the program served the build's folder: the font files were there, and still only names were compared. */
+const FOLDER_FONT_LINE = 'Whether the typefaces drawn are the Vision’s. The program served the font files of the build’s folder, but it compares the names that the page gives its typefaces, not the letters that it draws.';
+
 /** A stand-in for the address of the site that will serve the page. The name ends in `.invalid`, which no real site can have. */
 const OWN_SITE = 'https://own-site.invalid/page/';
+
+/**
+ * The name in the build's folder that a path of the page's own site asks for (decision D90). The page stands at `/page/`, so a
+ * relative address `css/a.css` arrives as `/page/css/a.css`, and a root address `/fonts/b.woff2` arrives as `/fonts/b.woff2`; both
+ * look up their name below the folder. The browser has already resolved every `.` and `..` of the address; a name that is not in
+ * the map is simply not served, so no name can reach outside the folder.
+ */
+function folderName(pathname: string): string {
+  let name: string;
+  try {
+    name = decodeURIComponent(pathname);
+  } catch {
+    return '';
+  }
+  return name.startsWith('/page/') ? name.slice('/page/'.length) : name.slice(1);
+}
+
+/** True when the program served the file that an own-site address names, from the build's folder (decision D90). */
+function inFolder(address: string, base: string, served: ReadonlySet<string> | undefined): boolean {
+  if (served === undefined) return false;
+  try {
+    const own = new URL(OWN_SITE);
+    return served.has(folderName(new URL(address, base === '' ? own : new URL(base, own)).pathname));
+  } catch {
+    return false;
+  }
+}
+
+/** The content type that a site would send for a file, by its ending. An unknown ending gets the type of plain bytes. */
+const TYPES: Readonly<Record<string, string>> = { css: 'text/css; charset=utf-8', html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf', txt: 'text/plain; charset=utf-8', mp4: 'video/mp4', webm: 'video/webm', vtt: 'text/vtt' };
+function typeOf(pathname: string): string {
+  const ending = /\.([a-z0-9]+)$/i.exec(pathname)?.[1]?.toLowerCase() ?? '';
+  return TYPES[ending] ?? 'application/octet-stream';
+}
 
 /**
  * An address that a browser would fetch from another site, or that is not a web address of the site at all (`mailto:`,
@@ -343,7 +394,7 @@ function contrastOf(text: Collected['texts'][number]): number | null {
   return contrastRatio(fg.a < 1 ? over(fg, behind) : fg, behind);
 }
 
-function measures(design: DesignValues, passes: Pass[], mockupBrief: { business: string; headline: string; primaryAction: string }, source: { inline: number; external: number }, written: readonly string[], edition: number | null, unrun = ''): { measured: Measure[]; pageErrors: string[]; scripts: Receipt['scripts']; loadFailures: Receipt['loadFailures']; floorsNotChecked: string[] } {
+function measures(design: DesignValues, passes: Pass[], mockupBrief: { business: string; headline: string; primaryAction: string }, source: { inline: number; external: number }, written: readonly string[], edition: number | null, unrun = '', served?: ReadonlySet<string>): { measured: Measure[]; pageErrors: string[]; scripts: Receipt['scripts']; loadFailures: Receipt['loadFailures']; floorsNotChecked: string[] } {
   const good = passes.filter((p): p is Extract<Pass, { collected: Collected }> => 'collected' in p);
   const loadFailures = passes.flatMap((p) => ('failure' in p ? [{ width: p.width, reason: bounded(`${p.label}: ${p.failure}`) }] : []));
   // An animation with an end that has not ended at the last reading: the page may still change after the program stops (finding G-S04).
@@ -366,7 +417,7 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
   for (const p of good) {
     for (const ref of p.collected.references) {
       if (isOtherSite(ref.address, p.collected.baseHref)) requests.add(`reference (${ref.kind}) to ${ref.value}`);
-      else mention(ref.value, ref.kind);
+      else if (!inFolder(ref.address, ref.sheet ?? p.collected.baseHref, served)) mention(ref.value, ref.kind);
     }
   }
   const ownAddress = [...ownKinds].map(([value, kinds]) => `${value} (${[...kinds].sort().join(', ')})`);
@@ -489,9 +540,9 @@ function measures(design: DesignValues, passes: Pass[], mockupBrief: { business:
     pageErrors,
     scripts: { inline: Math.max(source.inline, most((c) => c.scripts.inline)), external: Math.max(source.external, most((c) => c.scripts.external)) },
     measured: [
-      measureOf('requests', 'Requests: the page asks for nothing from another site', 'Every request is written down and stopped, and the page also counts when its markup or style sheets name another site. A place at the page\u2019s own address (a font file at /fonts/, a style sheet, a form action) is not a deviation; it is listed as not shipped with the page.', [...requests], failed, ownAddress, 'Not shipped with the page. The page names these places at its own address; a page of one file cannot ship them, so a person must supply them or check that they exist. They are not deviations.'),
+      measureOf('requests', 'Requests: the page asks for nothing from another site', 'Every request is written down and stopped, and the page also counts when its markup or style sheets name another site. A place at the page\u2019s own address (a font file at /fonts/, a style sheet, a form action) is not a deviation; it is listed as not shipped with the page.', [...requests], failed, ownAddress, served ? 'Not in the build’s folder. The page names these places at its own address, and the folder that the program served holds no file of that name, so a person must supply them or check that they exist. They are not deviations.' : 'Not shipped with the page. The page names these places at its own address; a page of one file cannot ship them, so a person must supply them or check that they exist. They are not deviations.'),
       measureOf('colors', 'Colors: every color that the page draws is a color of the Vision', colorNote, grouped(colorRows, (key, n, first) => `${key}: ${count(n)}, first ${first}`), failed + unreadColors + filtered + frames, [...translucent], 'Listed for information and not compared: partly transparent colors. A person must judge them on the page.'),
-      measureOf('typefaces', 'Typefaces: every text names a typeface of the Vision', 'The first family that each text names is compared; a fallback after it is not. The site’s font files are not there during the check, so the program compares names, not the letters drawn; an @font-face rule that gives a Vision typeface’s name to a font installed on the machine is a deviation.', [...grouped(fontRows, (key, n, first) => `typeface "${key}": ${count(n)}, first ${first}`), ...aliases], failed),
+      measureOf('typefaces', 'Typefaces: every text names a typeface of the Vision', `The first family that each text names is compared; a fallback after it is not. ${served ? 'The font files of the build’s folder are served during the check, but the program still compares names, not the letters drawn' : 'The site’s font files are not there during the check, so the program compares names, not the letters drawn'}; an @font-face rule that gives a Vision typeface’s name to a font installed on the machine is a deviation.`, [...grouped(fontRows, (key, n, first) => `typeface "${key}": ${count(n)}, first ${first}`), ...aliases], failed),
       measureOf('radii', 'Corner radii: every drawn box uses a radius of the Vision', 'Boxes with a fill, an edge, or a picture are compared; a radius of 0 is always allowed.', grouped(radiusRows, (key, n, first) => `radius ${key}: ${count(n)}, first ${first}`), failed),
       measureOf('contrast', binding ? 'Contrast: required by Floor A1 of the Vision' : 'Contrast: measured, not required', contrastNote, contrastLines.map((c) => c.line), unreadable + failed, [...unreadTexts], 'Texts whose contrast the program could not read. A person must judge these by eye:'),
       measureOf('content', 'Content: the three required texts of the Brief are where a person can read them', 'The business name, the headline, and the primary action, as the Mockup shows them, compared without regard to letter case or runs of white space, in each reading on its own. A text counts only where it is drawn at 6 pixels or more, not nearly transparent, in a color that is not transparent and not the very color of what lies behind it, and inside the window; a text under a clip-path or a mask is not measured.', contentLines, failed + contentUnsure),
@@ -516,11 +567,11 @@ export async function fit(input: FitInput): Promise<FitResult> {
   const browser = input.browser ?? (await chromium.launch({ ...input.launch, args: [...(input.launch?.args ?? []), ...LAUNCH_ARGS] }));
   try {
     // The six windows (three widths, each with reduced motion and with motion allowed) are read side by side; their order in the receipt is fixed, so the same inputs give the same receipt.
-    const passes: Pass[] = (await Promise.all(READINGS.map((reading) => readAt(browser, input.html, reading, ms, runScripts)))).flat();
+    const passes: Pass[] = (await Promise.all(READINGS.map((reading) => readAt(browser, input.html, reading, ms, runScripts, input.siteFiles)))).flat();
     const brief = await readMockupBrief(browser, input.files['mockup.html'] ?? '', ms);
     const visionMd = input.files['VISION.md'] ?? '';
     const written = writtenFloorIds(visionMd);
-    const { measured, pageErrors, scripts, loadFailures, floorsNotChecked } = measures(design, passes, brief, scriptsInSource(input.html), written, statedEdition(visionMd), runScripts ? '' : unrunParts(input.html));
+    const { measured, pageErrors, scripts, loadFailures, floorsNotChecked } = measures(design, passes, brief, scriptsInSource(input.html), written, statedEdition(visionMd), runScripts ? '' : unrunParts(input.html), input.siteFiles === undefined ? undefined : new Set(input.siteFiles.keys()));
     // "Not measured" is never "no deviation": anything not measured in a measure that counts gives status 1 (decision D71, A1-07).
     // Contrast counts when the Vision writes Floor A1: a ratio below its least is then a deviation. A text whose contrast could not
     // be read does not change the status (the Mockup itself holds such texts); the receipt and the command line name the count.
@@ -538,15 +589,28 @@ export async function fit(input: FitInput): Promise<FitResult> {
       repairRound,
       judgedByModel: judged.slice(0, JUDGED_MAX),
       judgedMore: Math.max(0, judged.length - JUDGED_MAX),
-      stillNeedsPerson: [...STILL_NEEDS_A_PERSON.map((line) => (!runScripts && line.startsWith('A page that recognizes the check.') ? UNRUN_LINE : line)), ...(written.length > 0 ? [`The Floors of the Vision. The program checked only a part of some requirements (see “Floors” above). It checked nothing of ${floorsNotChecked.join(', ')}; the settings of the host (the ids that begin with H) are made at the host and cannot be read from a page.`] : [])],
+      stillNeedsPerson: [...STILL_NEEDS_A_PERSON.map((line) => (!runScripts && line.startsWith('A page that recognizes the check.') ? UNRUN_LINE : input.siteFiles !== undefined && line.startsWith('Whether the typefaces drawn are the Vision’s.') ? FOLDER_FONT_LINE : line)), ...(written.length > 0 ? [`The Floors of the Vision. The program checked only a part of some requirements (see “Floors” above). It checked nothing of ${floorsNotChecked.join(', ')}; the settings of the host (the ids that begin with H) are made at the host and cannot be read from a page.`] : [])],
       pageErrors,
       scripts,
       loadFailures,
+      ...(input.siteFiles === undefined ? {} : { siteFiles: folderSummary(input.siteFiles, input.siteSkipped ?? []) }),
     };
     return { receipt, markdown: receiptMarkdown(receipt), status };
   } finally {
     if (!input.browser) await browser.close();
   }
+}
+
+/** What the receipt says of the build's folder: how many files, how many bytes, and one SHA-256 over every name and its bytes. */
+function folderSummary(siteFiles: ReadonlyMap<string, Uint8Array>, skipped: readonly string[]): NonNullable<Receipt['siteFiles']> {
+  const hash = createHash('sha256');
+  let bytes = 0;
+  for (const name of [...siteFiles.keys()].sort()) {
+    const body = siteFiles.get(name) ?? new Uint8Array();
+    bytes += body.length;
+    hash.update(`${name}\n${String(body.length)}\n`).update(body);
+  }
+  return { count: siteFiles.size, bytes, sha256: hash.digest('hex'), skipped: [...skipped].sort().slice(0, 20).map((name) => bounded(name)) };
 }
 
 async function readMockupBrief(browser: Browser, mockup: string, ms: number): Promise<ReturnType<typeof readBrief>> {

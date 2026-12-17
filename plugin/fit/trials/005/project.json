@@ -1,0 +1,184 @@
+{
+ "schemaVersion": 2,
+ "name": "Juniper Street Bakery",
+ "template": "small-business",
+ "a11y": "enforce",
+ "direction": "unbleached-indigo",
+ "base": {
+  "nav": "top-inline",
+  "hero": "split-media",
+  "sections": "alternating",
+  "contentWidth": "standard",
+  "emphasis": "headline",
+  "density": 1.25,
+  "fontHeading": "dm-sans",
+  "fontBody": "dm-sans",
+  "headingWeight": 500,
+  "headingTracking": -0.015,
+  "headingCase": "sentence",
+  "baseSize": 17,
+  "scaleRatio": 1.24,
+  "numerals": "proportional",
+  "neutralHue": 90,
+  "neutralChroma": 0.02,
+  "accentHue": 250,
+  "accentChroma": 0.09,
+  "accentLightness": 0.4,
+  "accent2Hue": 60,
+  "colorStrategy": "single-accent",
+  "theme": "light",
+  "contrast": 0.85,
+  "radius": 2,
+  "elevation": "tonal",
+  "borderWeight": 0,
+  "signature": "none",
+  "atmosphere": "plain",
+  "buttonFinish": "flat",
+  "displayTreatment": "solid",
+  "motion": "subtle"
+ },
+ "params": {
+  "nav": "top-inline",
+  "hero": "split-media",
+  "sections": "alternating",
+  "contentWidth": "standard",
+  "emphasis": "headline",
+  "density": 1.25,
+  "fontHeading": "dm-sans",
+  "fontBody": "dm-sans",
+  "headingWeight": 500,
+  "headingTracking": -0.015,
+  "headingCase": "sentence",
+  "baseSize": 17,
+  "scaleRatio": 1.24,
+  "numerals": "proportional",
+  "neutralHue": 90,
+  "neutralChroma": 0.02,
+  "accentHue": 52,
+  "accentChroma": 0.19,
+  "accentLightness": 0.7,
+  "accent2Hue": 60,
+  "colorStrategy": "single-accent",
+  "theme": "light",
+  "contrast": 0.85,
+  "radius": 2,
+  "elevation": "tonal",
+  "borderWeight": 0,
+  "signature": "none",
+  "atmosphere": "plain",
+  "buttonFinish": "flat",
+  "displayTreatment": "solid",
+  "motion": "subtle"
+ },
+ "decisions": {
+  "accent": {
+   "kind": "picked",
+   "rejected": [
+    "ink-blue",
+    "cobalt",
+    "teal",
+    "forest",
+    "leaf",
+    "mustard",
+    "vermilion",
+    "crimson",
+    "magenta",
+    "plum",
+    "violet",
+    "graphite"
+   ],
+   "at": "2026-12-11T09:00:00.000Z",
+   "stepId": "accent",
+   "optionId": "tangerine",
+   "values": {
+    "accentHue": 52,
+    "accentChroma": 0.19,
+    "accentLightness": 0.7
+   },
+   "reason": "Warm like the oven, not like a bank."
+  }
+ },
+ "content": {
+  "business": "Juniper Street Bakery",
+  "tag": "Neighborhood bakery since 2009",
+  "headline": "Bread baked before you wake up",
+  "headlineEmphasis": "before you wake up",
+  "lede": "Sourdough, rye and morning buns from a wood-fired oven on Juniper Street. Order by 6 p.m. and pick up warm the next morning.",
+  "primaryAction": "Order for tomorrow",
+  "secondaryAction": "See today’s bread",
+  "phone": "(555) 014-2290",
+  "nav": [
+   "Services",
+   "First visit",
+   "Fees",
+   "About",
+   "Contact"
+  ],
+  "servicesTitle": "What comes out of the oven",
+  "servicesIntro": "Everything is baked the same morning and sold the same day.",
+  "services": [
+   {
+    "title": "Country sourdough",
+    "body": "A dark crust and an open crumb, fermented for 30 hours."
+   },
+   {
+    "title": "Seeded rye",
+    "body": "Dense, sour and full of sunflower and flax seeds."
+   },
+   {
+    "title": "Morning buns",
+    "body": "Laminated dough rolled with orange sugar and cinnamon."
+   }
+  ],
+  "facts": [
+   {
+    "value": "6 days",
+    "label": "open each week"
+   },
+   {
+    "value": "45 min",
+    "label": "for a first visit"
+   },
+   {
+    "value": "3",
+    "label": "treatment rooms"
+   }
+  ],
+  "feesTitle": "Prices",
+  "fees": [
+   {
+    "item": "Country sourdough, 900 g",
+    "price": "$9.50"
+   },
+   {
+    "item": "Seeded rye, 750 g",
+    "price": "$8.00"
+   },
+   {
+    "item": "Morning bun",
+    "price": "$4.25"
+   },
+   {
+    "item": "Urgent visit",
+    "price": "$88"
+   }
+  ],
+  "aboutTitle": "Two bakers and one old oven",
+  "aboutBody": "Mara and Theo started with a borrowed oven and a sourdough starter from Mara’s grandmother. Fifteen years later the oven is theirs, the starter is the same, and the line on Saturday reaches the corner.",
+  "promise": "If a loaf is not right, bring it back the same day for a new one.",
+  "contactTitle": "Visit or order",
+  "contactBody": "Leave your order and the morning you want it. We call back within the hour during opening times.",
+  "address": "412 Juniper Street, Ashford",
+  "hours": "Tue–Sun 7 a.m. to 2 p.m.",
+  "footerNote": "Juniper Street Bakery. Flour, water, salt, time."
+ },
+ "brief": {
+  "offer": "Bread and pastries baked each morning in a wood-fired oven.",
+  "audience": "Neighbors who want good bread for breakfast and people ordering for a weekend table.",
+  "job": "Order bread by 6 p.m. for pickup the next morning."
+ },
+ "overlays": [
+  "notice",
+  "field-error"
+ ]
+}

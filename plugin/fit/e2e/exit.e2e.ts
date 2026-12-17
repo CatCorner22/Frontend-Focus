@@ -70,10 +70,10 @@ describe('M7 exit test: the reference build shows no deviation (no false blocker
   it('names a checked part only for requirements that the Catalog holds, and says in the receipt which requirements it checked nothing of', async () => {
     const ids = new Set(FLOOR_RULES.map((r) => r.id));
     for (const id of Object.keys(CHECKED_PART)) expect(ids.has(id), id).toBe(true);
-    expect(Object.keys(CHECKED_PART)).toHaveLength(34);
+    expect(Object.keys(CHECKED_PART)).toHaveLength(35); // 35 since A7 (decision D86)
     const { receipt, markdown } = await fit({ files, html: reference, browser });
     const unchecked = FLOOR_RULES.map((r) => r.id).filter((id) => CHECKED_PART[id] === undefined);
-    expect(unchecked).toHaveLength(22);
+    expect(unchecked).toHaveLength(21);
     const last = receipt.stillNeedsPerson.at(-1) ?? '';
     expect(last).toContain(`It checked nothing of ${unchecked.join(', ')}`);
     expect(measure(receipt, 'floors').note).toContain('Passing that part does not show that the page meets the requirement');
@@ -97,6 +97,9 @@ const DEFECTS: [name: string, html: () => string, measureId: string, line: RegEx
   ['A3: a field without a label', () => inBody('<input type="text" maxlength="10" name="loose">'), 'floors', /^A3: 1 form field has no label/m],
   ['A4: a button without a name', () => inBody('<button type="button"></button>'), 'floors', /^A4: 1 link or button has no name/m],
   ['A5 and Q13: no lang', () => once(reference, /<html lang="[^"]*"/, '<html'), 'floors', /^A5: the html element has no lang value[\s\S]*^Q13: the html element has no lang value/m],
+  ['A7: the focus outline taken away everywhere', () => inHead('<style>*:focus, *:focus-visible { outline: none !important; }</style>'), 'floors', /^A7: \d+ elements that take the focus show no change when focused/m],
+  ['A7: a skip link that shows itself only by sliding into view passes, and a field without a ring fails', () => inHead('<style>.skip:focus, .skip:focus-visible { outline: none !important; } .field input:focus-visible { outline: none !important; box-shadow: none !important; }</style>'), 'floors', /^A7: \d+ elements? that takes? the focus shows? no change when focused, first input\b/m],
+  ['A7: one link whose focus look is its rest look', () => inBody('<a href="#main" class="planted-a7" style="outline:none !important">Planted plain link</a>'), 'floors', /^A7: 1 element that takes the focus shows no change when focused, first a\.planted-a7 "Planted plain link"/m],
   ['A9: two small, crowded buttons', () => inBody('<button type="button" aria-label="Planted one" style="width:16px;height:16px;padding:0"></button><button type="button" aria-label="Planted two" style="width:16px;height:16px;padding:0;margin-left:2px"></button>'), 'floors', /^A9: \d+ pointer targets? are under 24 by 24 pixels and crowded/m],
   ['A10: two main landmarks', () => inBody('<main></main>'), 'floors', /^A10: the page has 2 main landmarks, not one/m],
   ['A11: a button before the skip link', () => once(reference, '<a class="skip"', '<button type="button">Planted</button><a class="skip"'), 'floors', /^A11: the first focusable element is not a link to a place in the page/m],

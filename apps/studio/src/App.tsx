@@ -368,7 +368,7 @@ function OwnCardActions({ id, name }: { id: string; name: string }): React.JSX.E
   );
 }
 
-function DirectionCard({ direction, own = false }: { direction: Direction; own?: boolean }): React.JSX.Element {
+function DirectionCard({ direction, own = false, gone = false }: { direction: Direction; own?: boolean; gone?: boolean }): React.JSX.Element {
   const project = useStudio((s) => s.project);
   const request = useStudio((s) => s.requestDirection);
   const skins = skinsOf(direction);
@@ -419,8 +419,9 @@ function DirectionCard({ direction, own = false }: { direction: Direction; own?:
           </p>
         )}
         {own && <p className="hint">Your own; no source, not reviewed.</p>}
+        {gone && <p className="note own-gone">Removed in another tab or window. This card stays until your next change to your own Directions; you can no longer start from it.</p>}
         {own && <OwnCardActions id={direction.id} name={direction.name} />}
-        <button type="button" className="btn primary" onClick={() => request(skin ? { ...direction, params } : direction, skin)}>Start from {direction.name}</button>
+        <button type="button" className="btn primary" disabled={gone} onClick={() => request(skin ? { ...direction, params } : direction, skin)}>Start from {direction.name}</button>
       </div>
     </article>
   );
@@ -448,7 +449,7 @@ function DirectionsView(): React.JSX.Element {
           The Studio helps you decide how a website looks and feels, one small decision at a time. Today you leave with a project file that holds your Decisions, and with the Vision: seven files that an AI coding tool builds your page from. You find both on the Summary.
         </p>
         <p className="teach">
-          First pick a Direction below. Then {STEPS.length} short Steps let you change one thing at a time, like an eye exam: “which is better, 1 or 2?” You can stop at any point; the line under the top bar says whether your work is saved.
+          First pick a Direction below. Then {STEPS.length} short Steps let you change one thing at a time, like an eye exam: “which is better, 1 or 2?” You can stop at any point; the line under the top bar says whether your work is saved. Keep the Studio open in one tab at a time: in a test with Safari’s engine, two tabs of the downloaded file did not share the saved work.
         </p>
         <p className="teach">Every picture shows the same made-up dental practice, so that only the design differs. It is a sample; it is not your content. To put in your own words, open <a href="#content">Your content</a> at any time. The cards below keep the sample, so that only the design differs from card to card; every other preview then shows your words.</p>
         <div className="reverie-intro">
@@ -478,7 +479,7 @@ function DirectionsView(): React.JSX.Element {
         <details id="group-own" className="direction-group" open>
           <summary><h2>Your own</h2><span>{s.own.length === 1 ? '1 Direction' : `${s.own.length} Directions`}</span></summary>
           <div className="direction-grid">
-            {s.own.map((d) => <DirectionCard key={d.id} direction={asDirection(d)} own />)}
+            {s.own.map((d) => <DirectionCard key={d.id} direction={asDirection(d)} own gone={s.ownGone.includes(d.id)} />)}
           </div>
         </details>
       )}
@@ -1229,7 +1230,7 @@ function VisionSection(): React.JSX.Element {
         <button type="button" className="btn" onClick={() => void downloadAll()}>Download all seven files as one file</button>
       </div>
       {said?.name === 'all' && <p className="note" role="status">{said.text}</p>}
-      <p className="hint">The Vision has all seven of its files, and VISION.md carries the Floors in its section 7: requirements on security, on being found by search, and on speed, each with its source, and, when Contrast checks is “Fix for me”, requirements for people with disabilities. The Fit check checks a part of some Floor requirements on a built page; no program checks the rest. The Vision still leaves out: structured data for your business, how an Overlay opens and closes, {sample && 'your own content (the page shows a sample dental practice), '}and every page but the home page. VISION.md lists the same in its section 8, and lists in its section 6 what no program checked and a person must still check.</p>
+      <p className="hint">The Vision has all seven of its files, and VISION.md carries the Floors in its section 7: requirements on security, on being found by search, and on speed, each with its source, and, when Contrast checks is “Fix for me”, requirements for people with disabilities. The Fit check checks a part of some Floor requirements on a built page; no program checks the rest. The Vision still leaves out: structured data for your business, {sample && 'your own content (the page shows a sample dental practice), '}and every page but the home page. VISION.md lists the same in its section 8, and lists in its section 6 what no program checked and a person must still check. Its section 9, the component sheet, says how the parts that the sample page does not draw (a dialog box, a message after an action, an error under a field, a table) look and behave, and how each Overlay opens and closes.</p>
     </section>
   );
 }

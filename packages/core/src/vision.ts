@@ -22,6 +22,7 @@
 
 import { BRIEF_KEYS, sampleTextsLeft, type BriefKey } from './brief.js';
 import { FLOORS, FLOORS_EDITION, floorRules, type FloorRule } from './catalog/floors.js';
+import { componentLines } from './catalog/components.js';
 import { craftReport, craftSheet } from './catalog/craftRules.js';
 import { findDirection, isOwnDirectionId } from './catalog/directions.js';
 import { findOverlay } from './catalog/overlays.js';
@@ -347,7 +348,7 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   if (overlays.length === 0) out.push('None is switched on. Add none.', '');
   else {
     for (const overlay of overlays) out.push(`- **${overlay.name}.** ${overlay.what}`);
-    out.push('', '`mockup.html` shows each one open, as a still picture, in a last part of the page under the contact form. That part is a picture for you; it is no section of the site, so do not build it as one. How each Overlay opens, closes, and behaves with a keyboard is not specified in this first part (section 8): follow the established pattern for each and say which you used.', '');
+    out.push('', '`mockup.html` shows each one open, as a still picture, in a last part of the page under the contact form. That part is a picture for you; it is no section of the site, so do not build it as one. How each Overlay opens, closes, and behaves with a keyboard follows the matching part of the component sheet (section 9).', '');
   }
 
   out.push('## 4. Fine details (craft rules)', '');
@@ -390,12 +391,31 @@ export function visionMd(project: Project, context: VisionContext = {}): string 
   out.push(...floorsPart(project));
 
   out.push('## 8. What this file leaves out', '');
-  out.push('- Structured data for the business (JSON-LD), because it needs a data script element that the rule “a page without script” and the strict content security policy of section 7 exclude. It stays out until a later version (decision D70); do not add it.');
+  out.push('- Structured data for the business (JSON-LD), because its facts must match the page’s visible text and no program checks that yet. It stays out until a later version (decision D70); do not add it.');
   out.push('- A program that checks a whole Floor requirement. The Fit check measures requests to other sites, colors, typefaces, corner radii, contrast, the three required texts, and width, and it checks a part of some requirements of section 7; its receipt says which part, and what stays with a person.');
-  out.push('- How an Overlay opens, closes, and behaves with a keyboard or a screen reader.');
+  out.push('- A program that checks a built page against the component sheet of section 9. The sheet is an instruction; the Fit check reads none of it.');
   if (sample) out.push('- The owner’s real content: `mockup.html` shows a sample dental practice.');
   else if (mixed) out.push(`- The owner’s real content, in full: ${String(sampleLeft.length)} of ${String(textTotal)} texts in \`mockup.html\` are still the sample dental practice’s words (see section 1).`);
   out.push('- Every page but the home page.', '');
+
+  // Section 9 stands after section 8 so that no earlier section changes its number (decision D84).
+  const written = new Set(FLOORS.flatMap((floor) => (floor.id === 'people' && project.a11y !== 'enforce' ? [] : floorRules(floor.id).map((rule) => rule.id))));
+  out.push('## 9. Components and their states', '');
+  out.push('`mockup.html` draws one home page. A built site may also need parts that it does not draw: dialogs, tabs, check boxes, tables, messages after an action, and screens that are loading, empty, or broken. Build only the parts that the page uses; do not add a part because this sheet lists it. Build each part that the page uses from this sheet, in every state that it lists, with the design values of `tokens.css`. A part that this sheet does not list follows the nearest part that it does list. How an Overlay of section 3 opens, closes, and behaves with a keyboard follows the matching part below (the “Are you sure?” question: the dialog box; the notice: the message after an action; the tooltip: the tooltip).', '');
+  out.push('Where `mockup.html` and this sheet differ (a table without a caption, the color of a Close button), take the look from `mockup.html` and the markup, states, and keys from this sheet. Parts that change while the page is open (a message under a field, the list of mistakes, a notice, a dialog box) need a script. The page may hold such scripts only written inside the page, each allowed by its hash in the policy of S5; it loads no script file, not even from its own site. A form must still send its answers when no script runs.', '');
+  out.push('Basis: the judgment of the assistant that wrote the Studio, from the common practice of the HTML standard and the WAI-ARIA Authoring Practices; it was written from the assistant’s knowledge, without reading a source while writing, and no person has reviewed this sheet.', '');
+  out.push(...componentLines(project.params, derived.css, written));
+
+  // Section 10 settles the places where two instructions of the Vision seemed to differ, as the independent build of trial 005 and
+  // the first-time user's review found them (decision D91). It stands last, so that no earlier section changes.
+  out.push('', '## 10. Where two instructions seem to differ', '');
+  out.push('Each line below names two instructions that a builder read as a contradiction, and says which one decides.', '');
+  if (sample || mixed) out.push(`- The sample texts. Item 4 of “How to read this file” calls every word of \`mockup.html\` content for the page, but section 1 names texts that are the sample dental practice’s words. Section 1 decides: those texts are placeholders. Replace each with the owner’s words where this file or the owner gives them. Where none is given, leave the part out, or keep the placeholder and write a line about it in \`judged.txt\`. Never invent a fact about the business: a year, a price, an opening hour, a number of customers.`);
+  out.push('- Raw values in `mockup.html`. Item 3 of “How to read this file” forbids inventing a size or copying a raw value, but `mockup.html` writes some layout measures as numbers: a text width such as `18ch`, a box width in `rem`, a picture’s ratio such as `4 / 5`, and the black and white of its print rules. Those numbers are part of the design: copy them from `mockup.html` as they stand. Item 3 forbids a value that neither `tokens.css` nor `mockup.html` holds.');
+  out.push('- Pictures that `mockup.html` hides at some widths. Hiding an `<img>` does not stop the browser from downloading it. Put such a picture in a `<picture>` element whose `<source>` carries the width at which the design shows it, or load it lazily, so that a phone does not download a picture that it never shows.');
+  out.push('- The typefaces’ licence texts. `FONTS.md` says to keep each licence text with the font files, but the Vision holds no licence text. Copy the `LICENSE` file of each package that `FONTS.md` names into the site’s font folder before the site is published. A site that ships a font without its licence text is not finished; say so to the owner if you cannot copy it.');
+  out.push('- “On the server”. Some parts of section 9 say to check an answer again on the server. That is the program that receives the form’s answers. A site that is only files has none, and the form then reaches nobody. Build the form as section 9 says, and tell the owner that a person must provide the program that receives it.');
+  if (![...written].some((id) => id.startsWith('A'))) out.push('- The parts and people with disabilities. Contrast checks is not “Fix for me” for this project, so section 7 writes no requirement for people with disabilities, and section 9 names none beside its parts. The states and keys that section 9 lists still apply: they are how each part works, not extra requirements.');
   return out.join('\n');
 }
 
