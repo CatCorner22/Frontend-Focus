@@ -612,3 +612,94 @@ describe('Contrast: what the browser itself draws (finding T3-01)', () => {
     expect(result.passing).toBeGreaterThan(10000);
   }, 120000);
 });
+
+// The customer's first screen (SPEC.md section 2.35): a phone shows roughly 550 to 750 pixels before the visitor scrolls. The taste
+// reading of 2026-12-10 found the trial project's main button at 697 pixels on a phone 375 pixels wide, below the first screen.
+describe('The first screen on a phone', () => {
+  const FIRST_SCREEN = 600;
+  const designs = [{ label: 'plain start', params: DEFAULT_PARAMS }, ...DIRECTIONS.map((d) => ({ label: d.id, params: d.params }))];
+
+  it('puts the main button of the start and of every Direction within the first 600 pixels at 375 pixels wide', async () => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    const late: string[] = [];
+    try {
+      for (const design of designs) {
+        await show(mockup(design.params, 'top'));
+        const top = await page.evaluate(() => {
+          // The first place where the main button is drawn: the hero, or the top bar of a design that carries it there too.
+          const tops = [...document.querySelectorAll<HTMLElement>('.site-header .btn-primary, .hero .btn-primary')].filter((el) => el.getBoundingClientRect().height > 0).map((el) => el.getBoundingClientRect().top + scrollY);
+          return tops.length > 0 ? Math.round(Math.min(...tops)) : null;
+        });
+        if (top === null || top >= FIRST_SCREEN) late.push(`${design.label}: ${top === null ? 'no main button' : `${String(top)} px`}`);
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    expect(late).toEqual([]);
+  });
+
+  it('keeps every link of the top bar within reach: with the longest menu words, none starts left of the screen at 375 pixels wide', async () => {
+    // The longest menu words make the row wider than the screen in every design, which is when a centered row can lose its first link.
+    let longMenu: { content: SiteContent } = { content: SAMPLE_CONTENT };
+    longMenu.content.nav.forEach((_, index) => { longMenu = setNavWord(longMenu, index, 'Clear words about the work'.slice(0, NAV_WORD_MAX)); });
+    await page.setViewportSize({ width: 375, height: 667 });
+    const cut: string[] = [];
+    try {
+      for (const design of designs) {
+        await show(mockup(design.params, 'top', longMenu.content));
+        // A link that starts left of the screen while its row is scrolled to the start can never be reached by a swipe.
+        const left = await page.evaluate(() => {
+          const lefts = [...document.querySelectorAll<HTMLElement>('.nav li')].filter((el) => el.getBoundingClientRect().height > 0).map((el) => el.getBoundingClientRect().left);
+          return lefts.length > 0 ? Math.round(Math.min(...lefts)) : 0;
+        });
+        if (left < 0) cut.push(`${design.label}: first link at ${String(left)} px`);
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    expect(cut).toEqual([]);
+  });
+
+  it('draws the whole focus ring of a menu link inside the sideways-scrolling row at 375 pixels wide', async () => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    const clipped: string[] = [];
+    try {
+      for (const design of designs) {
+        await show(mockup(design.params, 'top'));
+        // A row that scrolls sideways clips whatever is drawn outside its own box, the outline of a focused link included.
+        const short = await page.evaluate(() => {
+          const row = document.querySelector<HTMLElement>('.nav ul');
+          const link = document.querySelector<HTMLElement>('.nav li a');
+          if (row === null || link === null || getComputedStyle(row).overflowX === 'visible') return 0;
+          link.focus();
+          const style = getComputedStyle(link);
+          const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+          const r = row.getBoundingClientRect();
+          const a = link.getBoundingClientRect();
+          return Math.max(0, r.left - (a.left - ring), r.top - (a.top - ring), a.bottom + ring - r.bottom);
+        });
+        if (short > 0.5) clipped.push(`${design.label}: ${short.toFixed(1)} px of the ring cut off`);
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    expect(clipped).toEqual([]);
+  });
+
+  it('leaves the close-up of the buttons as it was: the phone rules do not reach it', async () => {
+    const statement = DIRECTIONS.filter((d) => d.params.hero === 'statement');
+    expect(statement.length).toBeGreaterThan(0);
+    const moved: string[] = [];
+    try {
+      for (const d of statement) for (const width of [290, 700]) {
+        await page.setViewportSize({ width, height: 400 });
+        await show(mockup(d.params, 'buttons'));
+        const gaps = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.hero-sub')!); return `${s.marginTop} ${s.paddingTop}`; });
+        if (gaps !== '0px 0px') moved.push(`${d.id} at ${String(width)} px: ${gaps}`);
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    expect(moved).toEqual([]);
+  });
+});
