@@ -148,8 +148,9 @@ export function collectFloorFacts(): FloorFacts {
     return id !== '' && all('label[for]').some((l) => attr(l, 'for') === id);
   };
 
-  // Only an element that is drawn can take the focus: a skip link with `display: none` is no skip link.
-  const focusable = [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')].filter((f) => !f.hasAttribute('disabled') && (f as HTMLElement).tabIndex >= 0 && attr(f, 'type').toLowerCase() !== 'hidden' && f.getClientRects().length > 0 && getComputedStyle(f).visibility === 'visible');
+  // Only an element that is drawn can take the focus: a skip link with `display: none` is no skip link. The summary of a details
+  // element takes the focus without a tabindex (Codex review on PR 13).
+  const focusable = [...document.querySelectorAll('a[href], button, input, select, textarea, details > summary, [tabindex]')].filter((f) => !f.hasAttribute('disabled') && (f as HTMLElement).tabIndex >= 0 && attr(f, 'type').toLowerCase() !== 'hidden' && f.getClientRects().length > 0 && getComputedStyle(f).visibility === 'visible');
   const first = focusable[0] ?? null;
   const firstHref = first ? attr(first, 'href') : '';
   const skipLink = first !== null && first.tagName === 'A' && firstHref.startsWith('#') && firstHref.length > 1 && document.getElementById(firstHref.slice(1)) !== null;
@@ -231,13 +232,23 @@ export function collectFloorFacts(): FloorFacts {
   const before0 = document.activeElement;
   const [scrollX0, scrollY0] = [window.scrollX, window.scrollY];
   const focusUnchanged: string[] = [];
+  // A transition starts at the old look, so a ring that fades in reads, at the moment of focus, as no change: the program moves every
+  // running transition to its end before it reads a look. An element that the page focused itself (autofocus) shows its focus look
+  // at rest, so the program takes the focus away before it reads the rest look (Codex review on PR 13).
+  const settle = (): void => {
+    for (const a of document.getAnimations()) if ('transitionProperty' in a) a.finish();
+  };
   for (const el of capped('focusChecked', focusable)) {
     if (!(el instanceof HTMLElement || el instanceof SVGElement)) continue;
+    if (document.activeElement === el) el.blur();
+    settle();
     const rest = look(el);
     el.focus({ preventScroll: true });
+    settle();
     if (document.activeElement === el && look(el) === rest) focusUnchanged.push(label(el));
     el.blur();
   }
+  settle();
   if (before0 instanceof HTMLElement && before0 !== document.body) before0.focus({ preventScroll: true });
   window.scrollTo(scrollX0, scrollY0);
 

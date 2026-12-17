@@ -106,6 +106,11 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-17 (seventh entry)
+- Work: decision D96, the three findings of the Codex review of PR 13 on the focus check (Floor A7) in `plugin/fit/src/floors.ts`: summaries of details elements are checked; an autofocused element is blurred before its rest look is read; running CSS transitions are finished before each look is read.
+- Tests first: a new planted defect (a summary without a focus look) and a new test (an autofocused field first in the focus order, and a button whose ring fades in) both failed without the change and pass with it.
+- Checks: the Fit check's browser tests (`plugin/fit/e2e`) exit 0, 270 of 270 (1,249 s), on `main` after PR 13 merged. One older A7 test passed only because of the transition defect; its planted style was corrected (D96, point 4). `npm run check` on the new main: 407 of 407. The Studio suite was not run: nothing of the Studio changed.
+
 - Date: 2026-12-11
 - Work: Reverie's three pictures restored to `apps/studio/src/brand/` at the owner's direction ("Restore Reverie"). The copy of the repository had arrived without them, so `apps/studio/test/reverie.test.ts` and the Studio build failed on the main line.
 - Where they came from: the masters stand in the owner's repositories `focus-north-star`, `cursor-frontend`, and `chatgpt_frontend` (`public/brand/`); in all three their SHA-256 sums equal the sums that `apps/studio/src/brand/README.md` records from the owner's package. The icon is the master, unchanged (its sum matches). The two poses were made again by the README's own recipe (Pillow 13.0.0 `quantize`, 256 colors, FASTOCTREE, Floyd–Steinberg, saved with `optimize`): they come out at 15,998 and 9,936 bytes, exactly the sizes that the README records, and were inspected beside the masters.
