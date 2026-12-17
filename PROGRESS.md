@@ -106,6 +106,10 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-17 (pull request 18, merged with main)
+- Work: the 39 stored pictures of the Mockup's contact part (`apps/studio/e2e/baselines/*-contact.png`) drawn again. Pull request 13 changed the phone hint of the contact form from "We call on working days between 8 and 5." to "We call you back during our opening hours." and kept the old pictures, so the square measure of finding VT-01 failed 39 of 165 visual tests on `main` (17 clearly different pixels in one square, limit 5). Only the contact pictures were drawn again (`UPDATE_BASELINES=1`, filtered to the contact part); the old and new picture of the plain start differ only in that hint. Pull request 18's decision became D97, because `main` already holds D96 (the A7 repairs of pull request 17).
+- Evidence: before the new pictures, `npm run e2e` on the merged branch: 563 of 602 pass, the 39 failures all contact pictures, the same as on `main`; after them, `visual.e2e.ts` passes 165 of 165. `npm run check`: 407 of 407.
+
 - Date: 2026-12-17 (eighth entry)
 - Work: decision D96, point 5: the two findings of the Cursor Bugbot review of PR 17. The focus check finishes only the transitions that its own focus and blur start (the page's own running transitions are left alone), and it sees transitions inside open shadow roots.
 - Tests first: a new test (a slow page fade that must keep running, and a shadow-root host whose focus change is a transitioned size) failed on each point without the change.
