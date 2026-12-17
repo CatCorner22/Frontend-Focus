@@ -141,7 +141,7 @@ const pad2 = (n: number): string => String(n).padStart(2, '0');
 const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
 /**
- * The phone rules for the customer's first screen (SPEC.md section 2.35; decision D96): below 600 pixels of width they keep the main
+ * The phone rules for the customer's first screen (SPEC.md section 2.35; decision D97): below 600 pixels of width they keep the main
  * button within the first 600 pixels. Kept apart, inside the phone block of the style sheet, so that a stored build trial, which
  * predates them, can name exactly what was added since (plugin/fit/e2e/trial.e2e.ts).
  */

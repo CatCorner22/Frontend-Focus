@@ -70,7 +70,7 @@ for (const id of ['001', '002', '003']) {
           // A third exception, added on 2026-12-11 (decision D91): three sample texts of the Mockup changed, because they spoke of a
           // dental practice or of fixed hours in every project. Each new text must stand in today's file at most once, and the old
           // text never; with each new text put back to the old one, the file must equal the stored one letter for letter.
-          // A fourth exception, added on 2026-12-17 (decision D96): the phone block of the Mockup's style sheet gained the rules for the
+          // A fourth exception, added on 2026-12-17 (decision D97): the phone block of the Mockup's style sheet gained the rules for the
           // customer's first screen (`PHONE_FIRST_SCREEN_CSS`, SPEC.md section 2.35). Today's file must hold that text exactly once.
           expect(now.split(PHONE_FIRST_SCREEN_CSS), 'the first-screen phone rules appear exactly once').toHaveLength(2);
           let then = now.replace(MODE_CSS, '').replace(PHONE_FIRST_SCREEN_CSS, '');
