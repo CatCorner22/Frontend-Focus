@@ -235,8 +235,12 @@ export function collectFloorFacts(): FloorFacts {
   // A transition starts at the old look, so a ring that fades in reads, at the moment of focus, as no change: the program moves every
   // running transition to its end before it reads a look. An element that the page focused itself (autofocus) shows its focus look
   // at rest, so the program takes the focus away before it reads the rest look (Codex review on PR 13).
+  // Only the transitions that the check's own focus and blur start are finished: the page's own, already running, are left alone,
+  // and the transitions inside open shadow roots count too (Cursor Bugbot review on PR 17).
+  const animations = (): Animation[] => roots.flatMap((root) => root.getAnimations());
+  const pageOwn = new Set(animations());
   const settle = (): void => {
-    for (const a of document.getAnimations()) if ('transitionProperty' in a) a.finish();
+    for (const a of animations()) if ('transitionProperty' in a && !pageOwn.has(a)) a.finish();
   };
   for (const el of capped('focusChecked', focusable)) {
     if (!(el instanceof HTMLElement || el instanceof SVGElement)) continue;

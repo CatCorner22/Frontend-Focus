@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DIRECTIONS, FLOORS_EDITION as CORE_EDITION, FLOOR_RULES, applyDirection, createProject, writeVision, type Project } from '@refraction/core';
 import { built } from './built.ts';
 import { FitError, fit, type Receipt } from '../src/fit.ts';
-import { CHECKED_PART, FLOORS_EDITION, statedEdition, writtenFloorIds } from '../src/floors.ts';
+import { CHECKED_PART, FLOORS_EDITION, collectFloorFacts, statedEdition, writtenFloorIds } from '../src/floors.ts';
 
 const LOCAL_BROWSER = process.env['PW_CHROMIUM'] ? { executablePath: process.env['PW_CHROMIUM'] } : {};
 let browser: Browser;
@@ -195,6 +195,24 @@ describe('Floor A7 does not report a focus look that it read too early (Codex re
       + '<style>.planted-fade:focus{box-shadow:0 0 0 3px currentColor !important}</style>'), '<a class="skip"', '<label>Planted autofocus <input type="text" name="planted-auto" maxlength="10" autofocus></label><a class="skip"');
     const { receipt } = await fit({ files, html, browser });
     expect(measure(receipt, 'floors').items.join('\n')).not.toMatch(/^A7:/m);
+  });
+
+  // Cursor Bugbot review on PR 17: the check must finish only the transitions that its own focus started, and must see those inside
+  // an open shadow root too.
+  it('leaves the page’s own running transitions alone, and finishes a focus transition inside a shadow root', async () => {
+    const page = await browser.newPage();
+    try {
+      await page.setContent('<!doctype html><style>.slow{transition:opacity 60s linear} @starting-style{.slow{opacity:0}}'
+        + '.host{outline:none}</style><p class="slow">Planted slow fade</p>'
+        + '<div class="host" tabindex="0"><template shadowrootmode="open"><style>span{display:inline-block;transition:padding 2s linear} :host(:focus) span{padding:20px}</style><span>Planted host</span></template></div>');
+      const playing = (): Promise<string[]> => page.evaluate(() => document.getAnimations().map((a) => a.playState));
+      expect(await playing()).toEqual(['running']);
+      const facts = await page.evaluate(`(${collectFloorFacts.toString()})()`) as { focusUnchanged: string[] };
+      expect(facts.focusUnchanged).not.toContain('div.host');
+      expect(await playing()).toEqual(['running']);
+    } finally {
+      await page.close();
+    }
   });
 });
 
