@@ -150,7 +150,13 @@ export function collectFloorFacts(): FloorFacts {
 
   // Only an element that is drawn can take the focus: a skip link with `display: none` is no skip link. The summary of a details
   // element takes the focus without a tabindex (Codex review on PR 13).
-  const focusable = [...document.querySelectorAll('a[href], button, input, select, textarea, details > summary, [tabindex]')].filter((f) => !f.hasAttribute('disabled') && (f as HTMLElement).tabIndex >= 0 && attr(f, 'type').toLowerCase() !== 'hidden' && f.getClientRects().length > 0 && getComputedStyle(f).visibility === 'visible');
+  // An editable region takes the focus by Tab although Chromium reports its tabIndex as -1 (measured 2026-12-18).
+  const takesFocus = (f: Element): boolean => !f.hasAttribute('disabled') && ((f as HTMLElement).tabIndex >= 0 || (f instanceof HTMLElement && f.isContentEditable && !f.hasAttribute('tabindex'))) && attr(f, 'type').toLowerCase() !== 'hidden' && f.getClientRects().length > 0 && getComputedStyle(f).visibility === 'visible';
+  const FOCUS_SELECTOR = 'a[href], button, input, select, textarea, details > summary, [tabindex]';
+  const focusable = [...document.querySelectorAll(FOCUS_SELECTOR)].filter(takesFocus);
+  // Floor A7 checks more than the page's own order: also an editable region, a player with its controls, and every element that takes
+  // the focus inside an open shadow root (drift review finding DT3-10). The skip-link check above keeps to the document's own order.
+  const focusChecked = [...new Set([...focusable, ...all(`${FOCUS_SELECTOR}, [contenteditable], audio[controls], video[controls]`).filter(takesFocus)])];
   const first = focusable[0] ?? null;
   const firstHref = first ? attr(first, 'href') : '';
   const skipLink = first !== null && first.tagName === 'A' && firstHref.startsWith('#') && firstHref.length > 1 && document.getElementById(firstHref.slice(1)) !== null;
@@ -242,14 +248,16 @@ export function collectFloorFacts(): FloorFacts {
   const settle = (): void => {
     for (const a of animations()) if ('transitionProperty' in a && !pageOwn.has(a)) a.finish();
   };
-  for (const el of capped('focusChecked', focusable)) {
+  for (const el of capped('focusChecked', focusChecked)) {
     if (!(el instanceof HTMLElement || el instanceof SVGElement)) continue;
-    if (document.activeElement === el) el.blur();
+    if ((el.getRootNode() as Document | ShadowRoot).activeElement === el) el.blur();
     settle();
     const rest = look(el);
     el.focus({ preventScroll: true });
     settle();
-    if (document.activeElement === el && look(el) === rest) focusUnchanged.push(label(el));
+    // Inside a shadow root, the document names the host as active; the root names the element itself.
+    const active = (el.getRootNode() as Document | ShadowRoot).activeElement;
+    if (active === el && look(el) === rest) focusUnchanged.push(label(el));
     el.blur();
   }
   settle();
