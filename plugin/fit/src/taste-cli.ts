@@ -7,7 +7,7 @@
 //     that the Vision chose is marked as chosen, and the reading says where the three required texts first stand on a phone.
 // Status 0: everything was read. Status 1: a part could not be read (the report says which). Status 2: the program refused, and it
 // wrote nothing. The reading is advice: a found tell or a build near the default look does not change the status.
-import { closeSync, constants, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, writeSync } from 'node:fs';
+import { closeSync, constants, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DEFAULT_LOOK_KIND, SAMPLES_MAX, compareToDefault, paletteDistance, readDefaultLook, safeFamily, tasteMarkdown, type DefaultLook, type Fingerprint } from './taste.ts';
 import { readTaste } from './taste-read.ts';
@@ -51,7 +51,11 @@ function writeNoFollow(path: string, data: string, fresh = false): void {
 function readText(path: string, what: string): string {
   let text: string;
   try {
-    if (lstatSync(path).size > FILE_MAX_BYTES) throw new FitError(`${what} is larger than 5 megabytes: ${path}`);
+    // Only an ordinary file is read, measured where a link leads: a pipe or a device would make the program wait for ever or fill
+    // the memory (review finding SEC3-03, the same defect as G-S09 of the Fit check).
+    const stat = statSync(path);
+    if (!stat.isFile()) throw new FitError(`Cannot read ${what}: it is not an ordinary file.`);
+    if (stat.size > FILE_MAX_BYTES) throw new FitError(`${what} is larger than 5 megabytes: ${path}`);
     text = readFileSync(path, 'utf8');
   } catch (error) {
     if (error instanceof FitError) throw error;

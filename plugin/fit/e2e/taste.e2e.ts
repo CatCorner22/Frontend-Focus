@@ -162,6 +162,18 @@ describe('the command line', () => {
     expect(run(['read', '--default', write('bad.json', '{"kind":"x"}'), samples[0] as string, join(folder, 'r2')]).status).toBe(2);
   });
 
+  it('refuses a pipe and a link to a device with status 2, without waiting or filling the memory (review finding SEC3-03)', () => {
+    const pipe = join(folder, 'pipe.html');
+    expect(spawnSync('mkfifo', [pipe]).status).toBe(0);
+    const piped = spawnSync(process.execPath, [CLI, 'read', pipe, join(folder, 'r3')], { encoding: 'utf8', env: { ...process.env }, timeout: 20_000 });
+    expect(piped.status, piped.stderr).toBe(2);
+    expect(piped.stderr).toContain('not an ordinary file');
+    symlinkSync('/dev/zero', join(folder, 'zero.html'));
+    const zero = spawnSync(process.execPath, [CLI, 'read', join(folder, 'zero.html'), join(folder, 'r4')], { encoding: 'utf8', env: { ...process.env }, timeout: 20_000 });
+    expect(zero.status, zero.stderr).toBe(2);
+    expect(zero.stderr).toContain('not an ordinary file');
+  });
+
   describe('with the Vision', () => {
     const vision = join(folder, 'vision');
     mkdirSync(vision);

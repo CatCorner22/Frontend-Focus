@@ -1,7 +1,7 @@
 // The command line of the Fit check:  node plugin/fit/src/cli.ts <build.html> <folder of the Vision's files> <result folder>
 // Status 0: no deviation in the measures that count. Status 1: at least one deviation, or something that could not be measured in them.
 // Status 2: the program refused, and it wrote no receipt.
-import { closeSync, constants, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { FitError, bounded, fit } from './fit.ts';
 import { READ_FILES } from './vision.ts';
@@ -68,25 +68,51 @@ const FOLDER_MAX_BYTES = 200 * 1024 * 1024;
 
 /**
  * Every file below the build's folder, by its name relative to the folder, written with `/` (decision D90). The walk follows no
- * link, to a file or to a folder: a link could lead outside the folder, so it is named in the receipt and not read. Folders whose
- * names begin with a dot (`.git` and the like) and `node_modules` are not walked; a site does not serve them.
+ * link, to a file or to a folder: a link could lead outside the folder, so it is named in the receipt and not read. A file with a
+ * second name elsewhere (a hard link), a pipe, a socket, or a device is named and not read either. Files and folders whose names
+ * begin with a dot (`.env`, `.npmrc`, `.git`, and the like) and `node_modules` are not read: they often hold secrets, and a site does
+ * not serve them (review finding SEC3-01). Each file's size is checked before it is read, so that one large file cannot fill the
+ * memory (SEC3-04).
  */
 function readSiteFolder(root: string): { files: Map<string, Uint8Array>; skipped: string[] } {
   const files = new Map<string, Uint8Array>();
   const skipped: string[] = [];
   let bytes = 0;
+  const tooMany = (): FitError => new FitError(`The build's folder holds more than ${String(FOLDER_MAX_FILES)} files or ${String(FOLDER_MAX_BYTES / 1024 / 1024)} MB; the program did not check. Check a folder that holds only the site.`);
   const walk = (dir: string, prefix: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const name = `${prefix}${entry.name}`;
-      if (entry.isSymbolicLink()) skipped.push(name);
-      else if (entry.isDirectory()) {
-        if (!entry.name.startsWith('.') && entry.name !== 'node_modules') walk(join(dir, entry.name), `${name}/`);
-      } else if (entry.isFile()) {
-        const body = readFileSync(join(dir, entry.name));
-        bytes += body.length;
-        if (files.size >= FOLDER_MAX_FILES || bytes > FOLDER_MAX_BYTES) throw new FitError(`The build's folder holds more than ${String(FOLDER_MAX_FILES)} files or ${String(FOLDER_MAX_BYTES / 1024 / 1024)} MB; the program did not check. Check a folder that holds only the site.`);
-        files.set(name, new Uint8Array(body));
+      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+      if (entry.isDirectory()) {
+        walk(join(dir, entry.name), `${name}/`);
+        continue;
       }
+      if (!entry.isFile()) {
+        skipped.push(name);
+        continue;
+      }
+      const path = join(dir, entry.name);
+      const stat = lstatSync(path);
+      if (!stat.isFile() || stat.nlink > 1) {
+        skipped.push(name);
+        continue;
+      }
+      if (files.size >= FOLDER_MAX_FILES || bytes + stat.size > FOLDER_MAX_BYTES) throw tooMany();
+      // Opened without following a link that appeared since the listing; the size is checked again on what was read.
+      const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+      let body: Buffer;
+      try {
+        if (!fstatSync(fd).isFile()) {
+          skipped.push(name);
+          continue;
+        }
+        body = readFileSync(fd);
+      } finally {
+        closeSync(fd);
+      }
+      bytes += body.length;
+      if (bytes > FOLDER_MAX_BYTES) throw tooMany();
+      files.set(name, new Uint8Array(body));
     }
   };
   walk(root, '');
