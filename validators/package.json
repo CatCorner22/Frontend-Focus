@@ -4,7 +4,7 @@
   "description": "Two programs that the builder did not write, used only by the check \"Outside validators\" on GitHub. They are never run on a developer's machine and never ship in the Studio (decision D64).",
   "type": "module",
   "devDependencies": {
-    "@google/design.md": "0.4.0",
+    "@google/design.md": "0.5.0",
     "@terrazzo/parser": "2.11.0"
   }
 }
