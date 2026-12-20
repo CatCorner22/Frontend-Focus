@@ -19,7 +19,7 @@ Fingerprint of the design values: `ede4b20f`. Every file of this Vision carries 
 - CSS family: `Literata Variable`
 - Fallbacks, in order: `Georgia`, `Times New Roman`, `serif`
 - Licence: OFL-1.1 (the SIL Open Font License: free to use, to ship, and to change; the licence text stays with the files).
-- Package: `@fontsource-variable/literata`, version 5.3.0. This is the version that the Studio itself ships, so its files are the ones that the preview drew.
+- Package: `@fontsource-variable/literata`, version 5.3.1. This is the version that the Studio itself ships, so its files are the ones that the preview drew.
 - File in the package: `files/literata-latin-wght-normal.woff2`
 
 ```css
@@ -37,7 +37,7 @@ Fingerprint of the design values: `ede4b20f`. Every file of this Vision carries 
 - CSS family: `Instrument Sans Variable`
 - Fallbacks, in order: `system-ui`, `-apple-system`, `Segoe UI`, `Roboto`, `sans-serif`
 - Licence: OFL-1.1 (the SIL Open Font License: free to use, to ship, and to change; the licence text stays with the files).
-- Package: `@fontsource-variable/instrument-sans`, version 5.3.0. This is the version that the Studio itself ships, so its files are the ones that the preview drew.
+- Package: `@fontsource-variable/instrument-sans`, version 5.3.1. This is the version that the Studio itself ships, so its files are the ones that the preview drew.
 - File in the package: `files/instrument-sans-latin-wght-normal.woff2`
 
 ```css

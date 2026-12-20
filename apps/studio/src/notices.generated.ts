@@ -32,7 +32,7 @@ export interface Notice {
 export const NOTICES: readonly Notice[] = [
   {
     name: 'Bricolage Grotesque (@fontsource-variable/bricolage-grotesque)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)'],
@@ -41,7 +41,7 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'DM Sans (@fontsource-variable/dm-sans)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)'],
@@ -50,7 +50,7 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'Fraunces (@fontsource-variable/fraunces)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)'],
@@ -59,7 +59,7 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'Instrument Sans (@fontsource-variable/instrument-sans)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)'],
@@ -68,7 +68,7 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'Inter (@fontsource-variable/inter)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)'],
@@ -77,7 +77,7 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'JetBrains Mono (@fontsource-variable/jetbrains-mono)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)'],
@@ -86,7 +86,7 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'Literata (@fontsource-variable/literata)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)'],
@@ -95,16 +95,16 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'Manrope (@fontsource-variable/manrope)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
-    copyright: ['Copyright 2019 The Manrope Project Authors (https://github.com/sharanda/manrope)'],
+    copyright: ['Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)'],
     reservedFontNames: [],
     repository: 'https://github.com/fontsource/font-files',
   },
   {
     name: 'Newsreader (@fontsource-variable/newsreader)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)'],
@@ -113,7 +113,7 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'Outfit (@fontsource-variable/outfit)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)'],
@@ -122,7 +122,7 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'Playfair (@fontsource-variable/playfair)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: [
@@ -134,7 +134,7 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'Public Sans (@fontsource-variable/public-sans)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)'],
@@ -143,7 +143,7 @@ export const NOTICES: readonly Notice[] = [
   },
   {
     name: 'Space Grotesk (@fontsource-variable/space-grotesk)',
-    version: '5.3.0',
+    version: '5.3.1',
     kind: 'font',
     license: 'OFL-1.1',
     copyright: ['Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)'],

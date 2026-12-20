@@ -208,7 +208,7 @@ export const FONTS: Record<FontId, FontInfo> = {
  * The version of the font packages (`@fontsource-variable/...`) that the Studio itself ships. `FONTS.md` names it, so that a
  * built site can take the very files that the preview drew. A unit test holds it against the lock file.
  */
-export const FONT_PACKAGE_VERSION = '5.3.0';
+export const FONT_PACKAGE_VERSION = '5.3.1';
 
 export const RETIRED_FONTS: Readonly<Record<string, { label: string; now: FontId }>> = {
   'playfair-display': { label: 'Playfair Display', now: 'playfair' },

@@ -19,7 +19,7 @@ Fingerprint of the design values: `7776d35d`. Every file of this Vision carries 
 - CSS family: `Fraunces Variable`
 - Fallbacks, in order: `Georgia`, `Times New Roman`, `serif`
 - Licence: OFL-1.1 (the SIL Open Font License: free to use, to ship, and to change; the licence text stays with the files).
-- Package: `@fontsource-variable/fraunces`, version 5.3.0. This is the version that the Studio itself ships, so its files are the ones that the preview drew.
+- Package: `@fontsource-variable/fraunces`, version 5.3.1. This is the version that the Studio itself ships, so its files are the ones that the preview drew.
 - File in the package: `files/fraunces-latin-wght-normal.woff2`
 
 ```css
@@ -37,7 +37,7 @@ Fingerprint of the design values: `7776d35d`. Every file of this Vision carries 
 - CSS family: `Public Sans Variable`
 - Fallbacks, in order: `system-ui`, `-apple-system`, `Segoe UI`, `Roboto`, `sans-serif`
 - Licence: OFL-1.1 (the SIL Open Font License: free to use, to ship, and to change; the licence text stays with the files).
-- Package: `@fontsource-variable/public-sans`, version 5.3.0. This is the version that the Studio itself ships, so its files are the ones that the preview drew.
+- Package: `@fontsource-variable/public-sans`, version 5.3.1. This is the version that the Studio itself ships, so its files are the ones that the preview drew.
 - File in the package: `files/public-sans-latin-wght-normal.woff2`
 
 ```css
