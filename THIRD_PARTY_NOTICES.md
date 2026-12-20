@@ -30,7 +30,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### Bricolage Grotesque
 
-- **Package:** `@fontsource-variable/bricolage-grotesque`, version `5.3.0`
+- **Package:** `@fontsource-variable/bricolage-grotesque`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/bricolage-grotesque-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)`
@@ -45,7 +45,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### DM Sans
 
-- **Package:** `@fontsource-variable/dm-sans`, version `5.3.0`
+- **Package:** `@fontsource-variable/dm-sans`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/dm-sans-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)`
@@ -60,7 +60,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### Fraunces
 
-- **Package:** `@fontsource-variable/fraunces`, version `5.3.0`
+- **Package:** `@fontsource-variable/fraunces`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/fraunces-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)`
@@ -75,7 +75,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### Instrument Sans
 
-- **Package:** `@fontsource-variable/instrument-sans`, version `5.3.0`
+- **Package:** `@fontsource-variable/instrument-sans`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/instrument-sans-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)`
@@ -90,7 +90,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### Inter
 
-- **Package:** `@fontsource-variable/inter`, version `5.3.0`
+- **Package:** `@fontsource-variable/inter`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/inter-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)`
@@ -105,7 +105,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### JetBrains Mono
 
-- **Package:** `@fontsource-variable/jetbrains-mono`, version `5.3.0`
+- **Package:** `@fontsource-variable/jetbrains-mono`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/jetbrains-mono-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)`
@@ -120,7 +120,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### Literata
 
-- **Package:** `@fontsource-variable/literata`, version `5.3.0`
+- **Package:** `@fontsource-variable/literata`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/literata-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)`
@@ -135,22 +135,22 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### Manrope
 
-- **Package:** `@fontsource-variable/manrope`, version `5.3.0`
+- **Package:** `@fontsource-variable/manrope`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/manrope-latin-wght-normal.woff2`
-  - Copyright notice (name record 0): `Copyright 2019 The Manrope Project Authors (https://github.com/sharanda/manrope)`
+  - Copyright notice (name record 0): `Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)`
   - Licence description (name record 13): the file has none
-  - Licence address (name record 14): `http://scripts.sil.org/OFL`
+  - Licence address (name record 14): `https://openfontlicense.org`
   - Family name (name record 1): `Manrope ExtraLight`
-  - Version (name record 5): `Version 4.504`
-- **Copyright notice in the package's `LICENSE` file:** `Copyright 2019 The Manrope Project Authors (https://github.com/sharanda/manrope)`
+  - Version (name record 5): `Version 4.505`
+- **Copyright notice in the package's `LICENSE` file:** `Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)`
 - **Do the two notices agree?** Yes.
 - **Reserved Font Name:** none declared in the font file or in the `LICENSE` file
 - **Source repository:** <https://github.com/fontsource/font-files>, directory `fonts/variable/manrope` (from the package's `package.json`). The package's `metadata.json` names <https://github.com/google/fonts> as the source of the font.
 
 ### Newsreader
 
-- **Package:** `@fontsource-variable/newsreader`, version `5.3.0`
+- **Package:** `@fontsource-variable/newsreader`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/newsreader-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)`
@@ -165,7 +165,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### Outfit
 
-- **Package:** `@fontsource-variable/outfit`, version `5.3.0`
+- **Package:** `@fontsource-variable/outfit`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/outfit-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)`
@@ -180,7 +180,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### Playfair
 
-- **Package:** `@fontsource-variable/playfair`, version `5.3.0`
+- **Package:** `@fontsource-variable/playfair`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/playfair-latin-opsz-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2005 The Playfair Project Authors (https://github.com/clauseggers/Playfair)`
@@ -196,7 +196,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### Public Sans
 
-- **Package:** `@fontsource-variable/public-sans`, version `5.3.0`
+- **Package:** `@fontsource-variable/public-sans`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/public-sans-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)`
@@ -211,7 +211,7 @@ This file records each declaration. It does not judge whether the Studio's use o
 
 ### Space Grotesk
 
-- **Package:** `@fontsource-variable/space-grotesk`, version `5.3.0`
+- **Package:** `@fontsource-variable/space-grotesk`, version `5.3.1`
 - **Licence:** SIL Open Font License 1.1 (`OFL-1.1`), as the package's `package.json` and `LICENSE` file state
 - **Font file that ships:** `files/space-grotesk-latin-wght-normal.woff2`
   - Copyright notice (name record 0): `Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)`

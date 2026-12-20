@@ -416,7 +416,7 @@ describe('The Vision, first slice (SPEC.md section 2.6)', () => {
   it('writes FONTS.md: each typeface with its family, licence, package, and version, and a device’s own typeface without a file (SPEC.md section 2.9)', () => {
     const md = fontsMd(worked());
     expect(md).toMatchSnapshot('a worked project: FONTS.md');
-    for (const part of ['### Newsreader (headings)', '- CSS family: `Newsreader Variable`', '`@fontsource-variable/newsreader`, version 5.3.0', '### Instrument Sans (reading text)', 'OFL-1.1', 'font-display: swap', 'Load no font from another site']) expect(md, part).toContain(part);
+    for (const part of ['### Newsreader (headings)', '- CSS family: `Newsreader Variable`', '`@fontsource-variable/newsreader`, version 5.3.1', '### Instrument Sans (reading text)', 'OFL-1.1', 'font-display: swap', 'Load no font from another site']) expect(md, part).toContain(part);
     expect(md.match(/@font-face \{/g)).toHaveLength(2);
     // One typeface for headings and reading text is listed once, with both jobs.
     const one = fontsMd(plain());
