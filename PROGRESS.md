@@ -106,6 +106,11 @@ A fresh session reads this file to learn where the project stands. Update it aft
 
 ## Build log (verified build loop; newest entry first)
 
+- Date: 2026-12-20 (pull request 26)
+- Work: five Dependabot raises in one change (pull requests 20, 21, 22, 23 and 25). All 13 `@fontsource-variable` packages 5.3.0 to 5.3.1 with `FONT_PACKAGE_VERSION` (Dependabot raised three; the constant names one version for all 13); `@types/react` 19.3.0 to 19.3.3 (19.3.4 is younger than the 7-day waiting period, D27); `@google/design.md` 0.4.0 to 0.5.0 in `validators/` (it brings zod 4 there). Lock files re-resolved with `--before=2026-12-13`; six `libc` fields that npm 10 drops were put back, and `npm ci` accepts both lock files. Notices regenerated: only Manrope's font files changed (4.504 to 4.505). The stored `FONTS.md` version lines of trials 001 to 005, one test line, the snapshot, and 15 rows of "Package checks" follow. Pull request 24 (TypeScript 7.0.2) is closed by decision D16: typescript-eslint still supports TypeScript below 6.1 only.
+- Checks: `npm run check` exit 0 (407); `npm run e2e` exit 0, 607 of 607 (2,250 s).
+- Open, not from this change: `npm run audit:deps` fails on `main` too, on three Windows-only advisories of `cross-spawn` 7.0.6 (through `eslint` 10.16.0).
+
 - Date: 2026-12-18
 - Work: the security attacker and the drift and truth auditor reviewed everything since `4caadf3` (the owner's yes on a decision card, 2026-12-18). Reports: `redteam/reports/2026-12-18-security.md` and `2026-12-18-drift-and-truth.md`; findings SEC3-01 to SEC3-09 and DT3-01 to DT3-16 in `redteam/FINDINGS.md`. No blocker.
 - Fixes: decision D98 (`--with-folder` reads no dot-file, names links, hard links, pipes, and devices instead of reading them, checks sizes first; the receipt fences those names; the taste reading reads only ordinary files; the dependency check recorded). Decision D99 (records corrected; the heading guards count all 10 sections; Floor A7 also checks editable regions, players with controls, and elements inside open shadow roots).
